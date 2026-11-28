@@ -8,6 +8,7 @@ import {
     getGeminiModel,
     isGeminiAvailable,
     EstimationResult,
+    type SupportFeedbackCandidate,
     type SupportTutorialId,
 } from "@/lib/gemini";
 import { lookupQuoteStatusTool } from "@/lib/support-agent/tools";
@@ -383,6 +384,7 @@ export async function generateSupportAiAction(input: unknown): Promise<{
         shouldEscalate: boolean;
         suggestedAction?: "start_quote_flow" | "contact_human" | null;
         tutorialId?: SupportTutorialId;
+        feedbackCandidate?: SupportFeedbackCandidate | null;
         source: "gemini" | "openrouter" | "resilient_local";
     } | null;
     error: string | null;

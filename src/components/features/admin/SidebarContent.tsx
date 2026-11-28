@@ -15,6 +15,7 @@ import {
     Handshake,
     Sparkles,
     History,
+    MessageSquareQuote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -61,6 +62,11 @@ const navItems = [
         title: "Contacts",
         href: "/admin/contacts",
         icon: User,
+    },
+    {
+        title: "Avis & Retours",
+        href: "/admin/feedback",
+        icon: MessageSquareQuote,
     },
     {
         title: "Utilisateurs",

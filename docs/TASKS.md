@@ -11,23 +11,71 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | [>] IN PROGRESS         |  |  [?] ROADMAP            |  |       [X] ARCHIVES      |
 +-------------------------+  +-------------------------+  +-------------------------+
-| (None)                  |  | (None)                  |  | [x] SP 01..11 (Archived)|
-|                         |  |                         |  | [x] SP 12..23 (Archived)|
-|                         |  |                         |  | [x] SP 24..31 (Archived)|
-|                         |  |                         |  | [x] TASK-PERF-01..04    |
-|                         |  |                         |  | [x] TASK-SEC-05..08     |
-|                         |  |                         |  | [x] TASK-QUAL-01..02    |
-|                         |  |                         |  | [x] TASK-SUP-02..04     |
-|                         |  |                         |  | [x] TASK-MAIL-01        |
-|                         |  |                         |  | [x] TASK-KYC-01..04     |
+| (None)                  |  | (None)                  |  | [x] SP 01..37 (Archived)|
+|                         |  |                         |  | [x] TASK-KYC-03..04     |
+|                         |  |                         |  | [x] TASK-SEC-07..08     |
+|                         |  |                         |  | [x] TASK-PERF-03..04    |
+|                         |  |                         |  | [x] TASK-SUP-03..04     |
 |                         |  |                         |  | [x] TASK-PRT-01..02     |
 |                         |  |                         |  | [x] TASK-CNT-01         |
 |                         |  |                         |  | [x] TASK-OPS-01         |
 |                         |  |                         |  | [x] TASK-NWS-01..02     |
 |                         |  |                         |  | [x] TASK-NOTIF-01..02   |
 |                         |  |                         |  | [x] TASK-SET-01         |
+|                         |  |                         |  | [x] TASK-AI-05          |
+|                         |  |                         |  | [x] TASK-CHAT-01..02    |
+|                         |  |                         |  | [x] TASK-FDB-01..02     |
+|                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 49: Guided Chat Quote Overhaul (Zero Emoji/Stars, Inline Map LocationPicker, Profile Autofill & Closing Confirmation)
+
+- [x] **`TASK-QFLOW-01` - Strip Emojis/Raw `*`, Render Rich Typography & Structured Summary Card**
+  - **Target files:** `src/lib/support-agent/quote-flow.ts`, `src/components/features/support/ChatMessage.tsx`, `src/components/features/support/components/ChatMessagesList.tsx`
+  - **Criteria:** [x] Eliminated all raw emojis and literal `*`/`**` characters from guided quote steps and summary; rendered `**bold**` cleanly in `ChatMessage` and displayed a structured `QuoteSummaryCard` with Lucide icons.
+
+- [x] **`TASK-QFLOW-02` - Inline `LocationPicker` (Map/GPS/Search) & Client Profile Autofill**
+  - **Target files:** `src/components/features/support/components/ChatMessagesList.tsx`, `src/hooks/useSupportChat.ts`, `src/lib/support-agent/quote-flow.ts`
+  - **Criteria:** [x] Embedded `LocationPicker` (interactive map, GPS, Photon search) directly in chat for `pickup` and `dropoff` steps with saved-address quick-select pills; added 1-click profile autofill for signed-in clients (`fullName`, `email`, `phone`, default addresses) and quick date presets.
+
+- [x] **`TASK-QFLOW-03` - AI Closing Conclusion, End-of-Chat Confirmation & Tests**
+  - **Target files:** `src/hooks/useSupportChat.ts`, `tests/unit/quote-flow-ux.test.ts`
+  - **Criteria:** [x] Added warm closing conclusion after quote creation asking explicit confirmation to close the chat ("Oui, clôturer la discussion") or continue ("J'ai une autre question"); verified with `vitest` (`7/7`), `pnpm next build` (`37/37`), and RSI eval (`100/100` PASS).
+
+---
+
+## Completed Sprint 47: Support Chat Resilience, Adaptive Mediation & Persona Stress-Tests
+
+- [x] **`TASK-CHAT-01` - Circuit-Breaker Multi-Provider AI Cascade (Anti-Robot Fallback)**
+  - **Target files:** `src/lib/gemini.ts`, `src/lib/openrouter.ts`, `src/hooks/useSupportChat.ts`
+  - **Criteria:** [x] Added 60s circuit-breaker per failing Gemini model, disabled verbose Nemotron 3.5 reasoning (`reasoning: { enabled: false }`) so failover to NVIDIA Nemotron 3.5 Lightning responds in ~1.8s with zero Robot Mode drop.
+
+- [x] **`TASK-CHAT-02` - Nuanced Persona (Adjacent Topics, Conflict Mediation, Polite Reframing) & Stress Tests**
+  - **Target files:** `src/lib/support-agent/knowledge.ts`, `tests/unit/support-chat-resilience.test.ts`
+  - **Criteria:** [x] Updated system prompt for logistics-adjacent dialogue, conflict mediation, and polite off-topic reframing; validated with unit tests and live 4-scenario stress benchmark.
+
+---
+
+## Completed Sprint 48: Conversational Feedback Capture (With Confirmation) & Dedicated Admin Feedback Hub
+
+- [x] **`TASK-FDB-01` - Feedback DB Model, AI Intent Detection & Confirmed Capture Flow in Chat**
+  - **Target files:** `prisma/schema.prisma`, `src/app/actions/feedback-actions.ts`, `src/lib/gemini.ts`, `src/hooks/useSupportChat.ts`, `tests/unit/chat-feedback.test.ts`
+  - **Criteria:** [x] Added `CustomerFeedback` model synced to Supabase PostgreSQL; detected feedback intent in chat with explicit confirmation buttons ("Oui, transmettre" / "Non merci"), persisting label & normalized contextual tags.
+
+- [x] **`TASK-FDB-02` - Dedicated Admin Menu `/admin/feedback` (Labels, Tags, Filters & Notifications)**
+  - **Target files:** `src/app/admin/feedback/page.tsx`, `src/components/features/admin/FeedbackAdminBoard.tsx`, `src/components/features/admin/SidebarContent.tsx`, `src/app/actions/notification-management.ts`
+  - **Criteria:** [x] Added dedicated "Avis & Retours" sidebar menu & `/admin/feedback` page with label/tag/status filters and unread feedback alerts in `AdminNotifications`; verified with `vitest` (`4/4`), `pnpm next build` (`37/37`), and RSI eval (`100/100` PASS).
+
+---
+
+## Completed Sprint 46: OpenRouter Active Free NVIDIA Nemotron 3.5 Cascade
+
+- [x] **`TASK-AI-05` - Switch OpenRouter to NVIDIA Nemotron 3.5 Lightning & Super VL (Free)**
+  - **Target files:** `src/lib/openrouter.ts`
+  - **Criteria:** [x] Replaced deprecated `nvidia/llama-3.1-nemotron-70b-instruct` with active `nvidia/nemotron-3.5-lightning:free` (primary) and `nvidia/nemotron-3.5-super-vl:free` (fallback); commented legacy `.env` line and verified live HTTP 200 + `run_fullstack_eval.py --quick`.
 
 ---
 
@@ -131,64 +179,4 @@
 
 ---
 
-## Completed Sprint 35: Support Chat Production Resilience & Interactive Evaluation
-
-- [x] **`TASK-SUP-02` - Harden Support Quote Flow, FR Date Parsing, Cancel Escape & Resilience**
-  - **Target files:** `src/lib/support-agent/quote-flow.ts`, `src/hooks/useSupportChat.ts`, `tests/unit/support-interactive.test.ts`
-  - **Criteria:** [x] Supported graceful cancel/exit (`annuler`/`stop`/`quitter`) mid-flow; validated pickup/dropoff/phone/email inline; parsed FR dates (`DD/MM/YYYY`, `demain`) to valid ISO dates; prevented permanent fallback lock on transient AI errors; verified via interactive unit tests.
-
----
-
-## Completed Sprint 36: Brand-Aligned Client & Admin Email Templates
-
-- [x] **`TASK-MAIL-01` - Executive HBC Logistique Email Templates Overhaul**
-  - **Target files:** `src/components/emails/QuoteConfirmationEmail.tsx`, `src/components/emails/QuoteStatusUpdateEmail.tsx`, `src/components/emails/QuoteRequestEmail.tsx`
-  - **Criteria:** [x] Aligned all 3 templates with HBC brand tokens (`#001F3D`, `#FF7C24`, `#F2F5F7`, `#92A9BE`), removed `#` before `HBC-...`, pointed client CTAs to `/espace-client`.
-
----
-
-## Completed Sprint 37: Profile LocationPicker, KYC Document Tracking & 1/Day Admin Reminder
-
-- [x] **`TASK-KYC-01` - Profile LocationPicker + KYC Storage/Reminder/Review Backend**
-  - **Target files:** `src/lib/client-kyc.ts`, `src/app/actions/client-space-actions.ts`, `src/app/actions/user-management.ts`, `tests/unit/client-kyc.test.ts`
-  - **Criteria:** [x] Defined required KYC documents per profile type (`INDIVIDUAL`: CNI/Passeport + justificatif domicile; `COMPANY`: CNI/Passeport gérant + RCCM + DFE/NCC); stored backwards-compatibly in `CompanyProfile`; enforced 1/day (24h) validation reminder creating admin notification + alert email; added admin review action (`APPROVED`/`REJECTED`).
-
-- [x] **`TASK-KYC-02` - Profile UI (`LocationPicker` + KYC Panel) & Admin Users KYC Review**
-  - **Target files:** `src/components/features/client/ClientKycSection.tsx`, `src/components/features/client/ClientSpaceDashboard.tsx`, `src/app/admin/users/page.tsx`, `src/components/features/admin/UserList.tsx`
-  - **Criteria:** [x] Wired `LocationPicker` to `defaultPickup`, `defaultDropoff`, and address book; added KYC upload/status panel + "Réclamer la validation (1/j)" button in client profile; added admin KYC document Open/Download/Approve/Reject controls in `/admin/users`; passed `vitest` (`12/12`), `pnpm next build` (`36/36` routes), and `python evals/run_fullstack_eval.py --quick` (`100/100` PASS).
-
----
-
-## Completed Sprint 32: Performance, Bundle Lazy-Loading & Database Indexing
-
-- [x] **`TASK-PERF-01` - Lazy-Load `jspdf` / `pdf-generator` on Client Pages**
-  - **Target files:** `src/app/admin/quotes/[id]/page.tsx`, `src/app/espace-client/quotes/[id]/page.tsx`, `src/components/features/client/ClientSpaceDashboard.tsx`
-  - **Criteria:** [x] Replaced static top-level `generateQuotePDF` imports with dynamic `await import("@/lib/pdf-generator")` on click to remove ~350KB `jspdf` from initial client bundles.
-
-- [x] **`TASK-PERF-02` - Prisma Query Indexes & Fail-Open Redis Fleet Cache**
-  - **Target files:** `prisma/schema.prisma`, `src/app/actions/fleet-actions.ts`
-  - **Criteria:** [x] Added strategic `@@index` declarations on `Quote`, `QuoteHistory`, `ContactMessage`, `PartnerApplication`, `SupportMessage`, and `Vehicle`; cached `getPublicFleetAction` in Upstash Redis (120s TTL, fail-open) with invalidation on admin fleet mutations.
-
----
-
-## Completed Sprint 33: Security & Abuse-Prevention Hardening
-
-- [x] **`TASK-SEC-05` - Rate Limiting on Password Reset & Public AI Endpoints**
-  - **Target files:** `src/app/actions/auth-actions.ts`, `src/app/actions/ai-actions.ts`
-  - **Criteria:** [x] Enforced fail-open Upstash Redis rate limiting on `requestPasswordResetAction` (5/15m), `resetPasswordWithTokenAction` (10/15m), `generateSupportAiAction` (25/10m), and `estimateTransportAction` (15/10m).
-
-- [x] **`TASK-SEC-06` - Security Rate-Limit Regression Tests**
-  - **Target files:** `tests/unit/security-hardening.test.ts`
-  - **Criteria:** [x] Added unit test verifying rate-limit rejection on `requestPasswordResetAction` (`6/6` tests PASS).
-
----
-
-## Completed Sprint 34: Code Quality, SPA Navigation & Overnight Report
-
-- [x] **`TASK-QUAL-01` - Eliminate Remaining ESLint Warning & Wire Chat Validation Errors**
-  - **Target files:** `src/hooks/useSupportChat.ts`
-  - **Criteria:** [x] Replaced `window.location.href = "/devis"` with `useRouter().push("/devis")`; wired `processFlowAnswer` validation errors cleanly in chat.
-
-- [x] **`TASK-QUAL-02` - Full Verification Suite & Overnight Audit Report**
-  - **Target files:** `docs/TASKS.md`
-  - **Criteria:** [x] Passed full `pnpm vitest run` (`27/27` files, `140/140` tests), `pnpm next build` (`36/36` routes), and `python evals/run_fullstack_eval.py --quick` (`100/100` PASS).
+> Sprints 32–37 archived in `docs/archive/tasks/SPRINT_32_37_ARCHIVE.md`.

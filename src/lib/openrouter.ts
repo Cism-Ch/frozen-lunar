@@ -5,9 +5,12 @@ export const OPENROUTER_API_URL =
     "https://openrouter.ai/api/v1/chat/completions";
 
 /**
- * Modèle OpenRouter par défaut (routeur gratuit stable, modifiable via OPENROUTER_MODEL).
+ * Modèles NVIDIA Nemotron gratuits actifs sur OpenRouter :
+ * 1) Principal : nvidia/nemotron-3.5-lightning:free
+ * 2) Secours   : nvidia/nemotron-3.5-super-vl:free
  */
-export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+export const DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free";
+export const FALLBACK_OPENROUTER_MODEL = "nvidia/nemotron-3.5-super-vl:free";
 
 export interface OpenRouterChatOptions {
     systemPrompt?: string;
@@ -61,9 +64,20 @@ export function getOpenRouterApiKey(): string | null {
  */
 export function getOpenRouterModel(): string {
     const configured = process.env.OPENROUTER_MODEL?.trim();
+    if (
+        !configured ||
+        configured === "nvidia/llama-3.1-nemotron-70b-instruct"
+    ) {
+        return DEFAULT_OPENROUTER_MODEL;
+    }
+    return configured;
+}
+
+export function getOpenRouterFallbackModel(): string {
+    const configured = process.env.OPENROUTER_FALLBACK_MODEL?.trim();
     return configured && configured.length > 0
         ? configured
-        : DEFAULT_OPENROUTER_MODEL;
+        : FALLBACK_OPENROUTER_MODEL;
 }
 
 /**
@@ -151,16 +165,19 @@ export async function callOpenRouterChat(
             body: JSON.stringify({
                 model,
                 messages,
-                max_tokens: options.maxTokens ?? 400,
+                max_tokens: options.maxTokens ?? 800,
                 temperature: options.temperature ?? 0.3,
+                // Empêche les modèles de raisonnement (ex: Nemotron 3.5) de consommer tout max_tokens dans `reasoning` avec `content: null`
+                reasoning: { enabled: false },
             }),
             signal: controller.signal,
         });
 
         if (!response.ok) {
-            // Si le modèle configuré dans .env est déprécié/indisponible, repli automatique sur openrouter/free
+            const fallbackModel = getOpenRouterFallbackModel();
+            // Bascule automatique vers le 2e modèle NVIDIA (nemotron-3.5-super-vl:free) si le 1er échoue
             if (
-                model !== DEFAULT_OPENROUTER_MODEL &&
+                model !== fallbackModel &&
                 (response.status === 400 ||
                     response.status === 404 ||
                     response.status === 429 ||
@@ -169,7 +186,7 @@ export async function callOpenRouterChat(
                 clearTimeout(timeoutId);
                 return callOpenRouterChat({
                     ...options,
-                    model: DEFAULT_OPENROUTER_MODEL,
+                    model: fallbackModel,
                 });
             }
             return {
@@ -193,6 +210,13 @@ export async function callOpenRouterChat(
 
         const content = parsed.data.choices[0]?.message?.content?.trim();
         if (!content) {
+            const fallbackModel = getOpenRouterFallbackModel();
+            if (model !== fallbackModel) {
+                return callOpenRouterChat({
+                    ...options,
+                    model: fallbackModel,
+                });
+            }
             return {
                 success: false,
                 error: "Réponse OpenRouter vide.",

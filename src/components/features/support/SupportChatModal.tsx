@@ -28,6 +28,7 @@ export function SupportChatModal({ isOpen, onClose }: SupportChatModalProps) {
         sendMessage,
         restartChat,
         handleOptionSelect,
+        handleLocationSelect,
     } = useSupportChat(onClose);
 
     // Reset conversation when modal closes with a slight delay for animation
@@ -72,6 +73,7 @@ export function SupportChatModal({ isOpen, onClose }: SupportChatModalProps) {
                     items={chatItems}
                     isLoading={isLoading}
                     onOptionSelect={handleOptionSelect}
+                    onLocationSelect={handleLocationSelect}
                     messagesEndRef={messagesEndRef}
                 />
 

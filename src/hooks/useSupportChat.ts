@@ -16,30 +16,61 @@ import {
     Tutorial,
 } from "@/lib/support-agent/tutorials";
 import {
+    QuoteFlowData,
     QuoteFlowState,
     startQuoteFlow,
     processFlowAnswer,
+    applyProfileContactsToFlow,
     getStepMessage,
     getStepOptions,
     createInitialFlowState,
 } from "@/lib/support-agent/quote-flow";
 import { toast } from "sonner";
 import { createQuoteAction } from "@/app/actions/quote-management";
+import { getClientDashboardAction } from "@/app/actions/client-space-actions";
 import {
     getAiStatusAction,
     generateSupportAiAction,
     lookupSupportQuoteAction,
 } from "@/app/actions/ai-actions";
+import {
+    submitChatFeedbackAction,
+    type FeedbackLabelValue,
+} from "@/app/actions/feedback-actions";
 import { logger } from "@/lib/logger";
+
+export interface ChatLocationWidgetData {
+    step: "pickup" | "dropoff";
+    placeholder: string;
+    defaultValue?: string;
+    savedAddresses: Array<{ label: string; address: string }>;
+}
+
+interface ClientPrefillProfile {
+    fullName: string;
+    email: string;
+    phone: string;
+    defaultPickup: string | null;
+    defaultDropoff: string | null;
+    savedAddresses: Array<{ label: string; address: string }>;
+}
 
 export interface ChatItem {
     type:
-        "message" | "options" | "tutorial" | "quote_options" | "quote_success";
+        | "message"
+        | "options"
+        | "tutorial"
+        | "quote_options"
+        | "quote_location"
+        | "quote_summary"
+        | "quote_success";
     data:
         | Message
         | FlowOption[]
         | Tutorial
         | { label: string; value: string }[]
+        | ChatLocationWidgetData
+        | Partial<QuoteFlowData>
         | { quoteId: string };
     id: string;
 }
@@ -65,6 +96,15 @@ export function useSupportChat(onClose: () => void) {
     const [quoteFlowState, setQuoteFlowState] = useState<QuoteFlowState>(
         createInitialFlowState()
     );
+    const [pendingFeedback, setPendingFeedback] = useState<{
+        label: FeedbackLabelValue;
+        tags: string[];
+        summary: string;
+        sentiment: "positive" | "neutral" | "negative";
+        rawMessage: string;
+    } | null>(null);
+    const [prefillProfile, setPrefillProfile] =
+        useState<ClientPrefillProfile | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     // Initialisation dynamique du statut de l'IA (Mode IA Cloud vs Mode Robot)
@@ -159,37 +199,212 @@ export function useSupportChat(onClose: () => void) {
         });
     };
 
-    const handleStartQuoteFlow = async (guided: boolean) => {
-        if (guided) {
-            const newState = startQuoteFlow();
-            setQuoteFlowState(newState);
+    const pushStepWidgets = (
+        state: QuoteFlowState,
+        profile: ClientPrefillProfile | null
+    ) => {
+        if (state.currentStep === "pickup" || state.currentStep === "dropoff") {
+            const isPickup = state.currentStep === "pickup";
+            const savedList: Array<{ label: string; address: string }> = [];
+            if (isPickup && profile?.defaultPickup) {
+                savedList.push({
+                    label: "Départ par défaut",
+                    address: profile.defaultPickup,
+                });
+            }
+            if (!isPickup && profile?.defaultDropoff) {
+                savedList.push({
+                    label: "Livraison par défaut",
+                    address: profile.defaultDropoff,
+                });
+            }
+            if (profile?.savedAddresses?.length) {
+                for (const addr of profile.savedAddresses.slice(0, 4)) {
+                    if (!savedList.some((s) => s.address === addr.address)) {
+                        savedList.push(addr);
+                    }
+                }
+            }
+            if (savedList.length === 0) {
+                savedList.push(
+                    {
+                        label: "Port Autonome d'Abidjan",
+                        address: "Port Autonome d'Abidjan, Vridi, Abidjan",
+                    },
+                    {
+                        label: "Zone Industrielle Yopougon",
+                        address: "Zone Industrielle de Yopougon, Abidjan",
+                    }
+                );
+            }
 
-            await addTypingThenMessage(getStepMessage(newState));
+            setChatItems((prev) => [
+                ...prev,
+                {
+                    type: "quote_location",
+                    data: {
+                        step: state.currentStep as "pickup" | "dropoff",
+                        placeholder: isPickup
+                            ? "Rechercher le lieu de départ ou ouvrir la carte..."
+                            : "Rechercher le lieu d'arrivée ou ouvrir la carte...",
+                        defaultValue: isPickup
+                            ? profile?.defaultPickup || ""
+                            : profile?.defaultDropoff || "",
+                        savedAddresses: savedList,
+                    },
+                    id: `quote_loc_${state.currentStep}_${Date.now()}`,
+                },
+            ]);
+            return;
+        }
 
-            const options = getStepOptions(newState);
-            if (options) {
+        if (state.currentStep === "date") {
+            setChatItems((prev) => [
+                ...prev,
+                {
+                    type: "quote_options",
+                    data: [
+                        { label: "Demain", value: "demain" },
+                        { label: "Dans 3 jours", value: "dans 3 jours" },
+                        { label: "Dans 1 semaine", value: "dans 1 semaine" },
+                    ],
+                    id: `quote_date_${Date.now()}`,
+                },
+            ]);
+            return;
+        }
+
+        if (state.currentStep === "contact_name" && profile) {
+            const opts: { label: string; value: string }[] = [];
+            if (profile.fullName && profile.email && profile.phone) {
+                opts.push({
+                    label: `Utiliser mon profil (${profile.fullName} • ${profile.phone})`,
+                    value: "use_all_profile_contacts",
+                });
+            }
+            if (profile.fullName) {
+                opts.push({
+                    label: `Nom uniquement : ${profile.fullName}`,
+                    value: profile.fullName,
+                });
+            }
+            if (opts.length > 0) {
                 setChatItems((prev) => [
                     ...prev,
                     {
                         type: "quote_options",
-                        data: options,
-                        id: `quote_opts_${Date.now()}`,
+                        data: opts,
+                        id: `quote_name_${Date.now()}`,
                     },
                 ]);
             }
-        } else {
-            // Redirect to form
-            await addTypingThenMessage(
-                "Je vous redirige vers notre formulaire de devis. 📋\n\nVous pourrez y renseigner toutes les informations nécessaires."
-            );
-            // Add link button
+            return;
+        }
+
+        if (state.currentStep === "contact_email" && profile?.email) {
             setChatItems((prev) => [
                 ...prev,
                 {
                     type: "quote_options",
                     data: [
                         {
-                            label: "📋 Ouvrir le formulaire",
+                            label: `Utiliser : ${profile.email}`,
+                            value: profile.email,
+                        },
+                    ],
+                    id: `quote_email_${Date.now()}`,
+                },
+            ]);
+            return;
+        }
+
+        if (state.currentStep === "contact_phone" && profile?.phone) {
+            setChatItems((prev) => [
+                ...prev,
+                {
+                    type: "quote_options",
+                    data: [
+                        {
+                            label: `Utiliser : ${profile.phone}`,
+                            value: profile.phone,
+                        },
+                    ],
+                    id: `quote_phone_${Date.now()}`,
+                },
+            ]);
+            return;
+        }
+
+        if (state.currentStep === "confirm") {
+            setChatItems((prev) => [
+                ...prev,
+                {
+                    type: "quote_summary",
+                    data: state.data,
+                    id: `quote_summary_${Date.now()}`,
+                },
+            ]);
+        }
+
+        const options = getStepOptions(state);
+        if (options) {
+            setChatItems((prev) => [
+                ...prev,
+                {
+                    type: "quote_options",
+                    data: options,
+                    id: `quote_opts_${Date.now()}`,
+                },
+            ]);
+        }
+    };
+
+    const handleStartQuoteFlow = async (guided: boolean) => {
+        if (guided) {
+            // Pré-chargement discret du profil client connecté pour l'auto-remplissage
+            let loadedProfile = prefillProfile;
+            if (!loadedProfile) {
+                try {
+                    const dashRes = await getClientDashboardAction();
+                    if (dashRes.data) {
+                        loadedProfile = {
+                            fullName:
+                                dashRes.data.profile?.companyName ||
+                                dashRes.data.user.name ||
+                                "",
+                            email: dashRes.data.user.email || "",
+                            phone: dashRes.data.profile?.phone || "",
+                            defaultPickup:
+                                dashRes.data.profile?.defaultPickup ?? null,
+                            defaultDropoff:
+                                dashRes.data.profile?.defaultDropoff ?? null,
+                            savedAddresses:
+                                dashRes.data.profile?.savedAddresses ?? [],
+                        };
+                        setPrefillProfile(loadedProfile);
+                    }
+                } catch {
+                    // Visiteur non connecté : parcours standard sans pré-remplissage
+                }
+            }
+
+            const newState = startQuoteFlow();
+            setQuoteFlowState(newState);
+
+            await addTypingThenMessage(getStepMessage(newState), 450);
+            pushStepWidgets(newState, loadedProfile);
+        } else {
+            // Redirect to form
+            await addTypingThenMessage(
+                "Je vous redirige vers notre formulaire de devis complet en ligne."
+            );
+            setChatItems((prev) => [
+                ...prev,
+                {
+                    type: "quote_options",
+                    data: [
+                        {
+                            label: "Ouvrir le formulaire de devis",
                             value: "open_form",
                         },
                     ],
@@ -256,9 +471,6 @@ export function useSupportChat(onClose: () => void) {
 
                 const quoteRef =
                     result.quote.trackingCode || result.quote.id;
-                await addTypingThenMessage(
-                    `Votre demande de devis a bien été enregistrée !\n\nCode de suivi : **${quoteRef}**\n\nConservez ce code pour suivre votre transport à tout moment. Notre équipe vous contactera sous 24h pour vous proposer un tarif personnalisé.`
-                );
 
                 setChatItems((prev) => [
                     ...prev,
@@ -269,27 +481,39 @@ export function useSupportChat(onClose: () => void) {
                     },
                 ]);
 
-                toast.success("Devis créé avec succès !");
-            } catch (error: unknown) {
-                logger.error("Error creating quote in support chat", error);
                 await addTypingThenMessage(
-                    "❌ Une erreur s'est produite lors de l'enregistrement. Veuillez réessayer ou utiliser notre formulaire."
+                    `Votre demande de devis (${quoteRef}) a bien été transmise à notre équipe d'exploitation. Nous reviendrons vers vous sous 24h ouvrées avec votre offre personnalisée.\n\nAvez-vous d'autres questions ou préoccupations, ou souhaitez-vous clôturer cette discussion ?`,
+                    500
                 );
-            }
-        } else {
-            await addTypingThenMessage(getStepMessage(newState));
 
-            const options = getStepOptions(newState);
-            if (options) {
                 setChatItems((prev) => [
                     ...prev,
                     {
                         type: "quote_options",
-                        data: options,
-                        id: `quote_opts_${Date.now()}`,
+                        data: [
+                            {
+                                label: "Oui, clôturer la discussion",
+                                value: "close_chat",
+                            },
+                            {
+                                label: "J'ai une autre question",
+                                value: "continue_chat",
+                            },
+                        ],
+                        id: `quote_closing_${Date.now()}`,
                     },
                 ]);
+
+                toast.success("Devis créé avec succès !");
+            } catch (error: unknown) {
+                logger.error("Error creating quote in support chat", error);
+                await addTypingThenMessage(
+                    "Une erreur s'est produite lors de l'enregistrement. Veuillez réessayer ou utiliser notre formulaire en ligne."
+                );
             }
+        } else {
+            await addTypingThenMessage(getStepMessage(newState), 400);
+            pushStepWidgets(newState, prefillProfile);
         }
 
         setIsLoading(false);
@@ -427,6 +651,30 @@ export function useSupportChat(onClose: () => void) {
                                     },
                                 ]);
                             }
+                        }
+
+                        if (aiResult.data.feedbackCandidate) {
+                            setPendingFeedback({
+                                ...aiResult.data.feedbackCandidate,
+                                rawMessage: content,
+                            });
+                            setChatItems((prev) => [
+                                ...prev,
+                                {
+                                    type: "quote_options",
+                                    data: [
+                                        {
+                                            label: "Oui, transmettre mon avis à l'équipe",
+                                            value: "confirm_feedback",
+                                        },
+                                        {
+                                            label: "Non merci, pas besoin",
+                                            value: "cancel_feedback",
+                                        },
+                                    ],
+                                    id: `feedback_confirm_${Date.now()}`,
+                                },
+                            ]);
                         }
 
                         if (
@@ -671,6 +919,107 @@ export function useSupportChat(onClose: () => void) {
         const val = "value" in option ? option.value : option.label;
         const label = option.label;
 
+        // Check for post-quote closing confirmation
+        if (val === "close_chat") {
+            const userMessage = createMessage(label, "user");
+            setChatItems((prev) => [
+                ...prev,
+                { type: "message", data: userMessage, id: userMessage.id },
+            ]);
+            void addTypingThenMessage(
+                "Merci pour votre confiance ! Toute l'équipe HBC Logistique reste à votre disposition. À très bientôt !",
+                350
+            ).then(() => {
+                setTimeout(() => onClose(), 900);
+            });
+            return;
+        } else if (val === "continue_chat") {
+            const userMessage = createMessage(label, "user");
+            setChatItems((prev) => [
+                ...prev,
+                { type: "message", data: userMessage, id: userMessage.id },
+            ]);
+            setQuoteFlowState(createInitialFlowState());
+            setCurrentQuickReplies(AGENT_CONFIG.quickReplies);
+            void addTypingThenMessage(
+                "Avec plaisir ! Quelle autre question ou préoccupation puis-je traiter pour vous ?",
+                350
+            );
+            return;
+        } else if (val === "use_all_profile_contacts" && prefillProfile) {
+            const userMessage = createMessage(label, "user");
+            setChatItems((prev) => [
+                ...prev,
+                { type: "message", data: userMessage, id: userMessage.id },
+            ]);
+            const nextState = applyProfileContactsToFlow(quoteFlowState, {
+                fullName: prefillProfile.fullName,
+                email: prefillProfile.email,
+                phone: prefillProfile.phone,
+            });
+            setQuoteFlowState(nextState);
+            setIsLoading(true);
+            void addTypingThenMessage(getStepMessage(nextState), 350).then(
+                () => {
+                    pushStepWidgets(nextState, prefillProfile);
+                    setIsLoading(false);
+                }
+            );
+            return;
+        }
+
+        // Check for feedback confirmation options
+        if (val === "confirm_feedback") {
+            const userMessage = createMessage(label, "user");
+            setChatItems((prev) => [
+                ...prev,
+                { type: "message", data: userMessage, id: userMessage.id },
+            ]);
+            if (pendingFeedback) {
+                const toSave = pendingFeedback;
+                setPendingFeedback(null);
+                setIsLoading(true);
+                void submitChatFeedbackAction({
+                    label: toSave.label,
+                    tags: toSave.tags,
+                    sentiment: toSave.sentiment,
+                    summary: toSave.summary,
+                    rawMessage: toSave.rawMessage,
+                    source: "support_chat",
+                })
+                    .then(async (res) => {
+                        if (res.data) {
+                            const tagsStr =
+                                res.data.tags.length > 0
+                                    ? ` (${res.data.tags.map((t) => `#${t}`).join(" ")})`
+                                    : "";
+                            await addTypingThenMessage(
+                                `Merci beaucoup ! Votre retour a bien été transmis à notre équipe d'administration sous la catégorie **${res.data.label}**${tagsStr}.`
+                            );
+                            toast.success("Avis transmis à l'équipe HBC");
+                        } else {
+                            await addTypingThenMessage(
+                                res.error ||
+                                    "Je n'ai pas pu enregistrer votre avis pour le moment, mais notre équipe reste joignable depuis la page Contact."
+                            );
+                        }
+                    })
+                    .finally(() => setIsLoading(false));
+            }
+            return;
+        } else if (val === "cancel_feedback") {
+            const userMessage = createMessage(label, "user");
+            setChatItems((prev) => [
+                ...prev,
+                { type: "message", data: userMessage, id: userMessage.id },
+            ]);
+            setPendingFeedback(null);
+            void addTypingThenMessage(
+                "Entendu, je n'enregistre pas ce message. Je reste à votre écoute si je peux vous aider pour autre chose !"
+            );
+            return;
+        }
+
         // Check for quote specific options
         if (val === "guided") {
             const userMessage = createMessage(label, "user");
@@ -722,6 +1071,7 @@ export function useSupportChat(onClose: () => void) {
         sendMessage,
         restartChat,
         handleOptionSelect,
+        handleLocationSelect: handleQuoteFlowAnswer,
         handleFlowOptionSelect,
         handleQuoteOptionSelect,
         setQuoteFlowState,

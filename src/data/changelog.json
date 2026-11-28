@@ -3,6 +3,36 @@
   "freshnessWindowDays": 14,
   "entries": [
     {
+      "key": "rel-2026-11-s49",
+      "version": "1.12.0",
+      "sprint": "Sprint 49",
+      "publishedAt": "2026-11-28T00:30:00Z",
+      "category": "improvement",
+      "title": "Devis assisté dans le Chat : Carte/GPS intégrée, Auto-remplissage & Fin de discussion",
+      "summary": "Refonte complète de l'expérience devis guidé dans le chat : zéro emoji ou étoile brute, sélection de localisation par carte/GPS, auto-remplissage profil et confirmation de clôture.",
+      "highlights": [
+        "Rendu typographique propre (gras sans étoiles `*` ni emojis bruts) et carte récapitulative structurée.",
+        "Intégration directe de LocationPicker (carte OpenStreetMap, GPS, recherche et adresses enregistrées) dans le chat.",
+        "Auto-remplissage en 1 clic des coordonnées du profil client connecté et créneaux de date rapides.",
+        "Conclusion chaleureuse après enregistrement du devis avec choix explicite de clôturer ou poser une autre question."
+      ]
+    },
+    {
+      "key": "rel-2026-11-s47-48",
+      "version": "1.11.0",
+      "sprint": "Sprints 47-48",
+      "publishedAt": "2026-11-27T10:35:00Z",
+      "category": "feature",
+      "title": "Chat Support Ultra-Résilient (NVIDIA 3.5) & Collecte d'Avis Clients",
+      "summary": "Cascade IA anti-Mode Robot avec circuit-breaker 60s, médiation souple des conflits et collecte confirmée d'avis clients classés par labels et tags dans /admin/feedback.",
+      "highlights": [
+        "Circuit-breaker 60s Gemini -> bascule rapide (<2s) vers NVIDIA Nemotron 3.5 Lightning / Super VL.",
+        "Persona souple sur les sujets connexes (port, chantier, litiges) avec recadrage poli hors-sujet.",
+        "Collecte d'avis dans le chat après confirmation explicite de l'utilisateur (label + tags contextuels).",
+        "Nouveau menu dédié 'Avis & Retours' (/admin/feedback) avec filtres labels/tags et alertes cloche."
+      ]
+    },
+    {
       "key": "rel-2026-11-s45",
       "version": "1.10.0",
       "sprint": "Sprint 45",

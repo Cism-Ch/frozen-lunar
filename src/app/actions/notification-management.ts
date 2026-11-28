@@ -9,6 +9,7 @@ import {
     ContactStatus,
     PartnerApplicationStatus,
     SupportThreadStatus,
+    FeedbackStatus,
 } from "@prisma/client";
 import { logger } from "@/lib/logger";
 import {
@@ -73,6 +74,7 @@ export async function getNotificationsAction(): Promise<{
             humanTakeoverThreads,
             readReceipts,
             systemSettings,
+            newFeedbacks,
         ] = await Promise.all([
             prisma.quote.findMany({
                 where: { status: QuoteStatus.PENDING },
@@ -173,6 +175,22 @@ export async function getNotificationsAction(): Promise<{
                       })
                       .catch(() => null)
                 : Promise.resolve(null),
+            prisma.customerFeedback?.findMany
+                ? prisma.customerFeedback
+                      .findMany({
+                          where: { status: FeedbackStatus.NEW },
+                          orderBy: { createdAt: "desc" },
+                          take: 5,
+                          select: {
+                              id: true,
+                              label: true,
+                              summary: true,
+                              sentiment: true,
+                              createdAt: true,
+                          },
+                      })
+                      .catch(() => [])
+                : Promise.resolve([]),
         ]);
 
         const readKeys = new Set(readReceipts.map((r) => r.notificationKey));
@@ -322,8 +340,30 @@ export async function getNotificationsAction(): Promise<{
                   ]
                 : [];
 
+        const feedbackNotifications: Notification[] = newFeedbacks.map((f) => {
+            const key = `feedback-${f.id}`;
+            const isCritical =
+                f.sentiment === "negative" ||
+                f.label === "RECLAMATION" ||
+                f.label === "CONFLIT_LIVRAISON";
+            return {
+                id: key,
+                title: `Avis Client (${f.label})`,
+                description:
+                    f.summary.length > 75
+                        ? `${f.summary.slice(0, 75)}...`
+                        : f.summary,
+                type: isCritical ? "warning" : "info",
+                read: readKeys.has(key),
+                timestamp: f.createdAt.toISOString(),
+                href: "/admin/feedback",
+                isUrgent: isCritical,
+            };
+        });
+
         const combined = [
             ...systemUpdateNotifications,
+            ...feedbackNotifications,
             ...quoteNotifications,
             ...cancelledNotifications,
             ...contactNotifications,

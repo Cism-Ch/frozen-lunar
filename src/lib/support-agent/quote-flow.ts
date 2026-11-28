@@ -414,25 +414,25 @@ export function startQuoteFlow(): QuoteFlowState {
 export function getStepMessage(state: QuoteFlowState): string {
     switch (state.currentStep) {
         case "itemType":
-            return "Commençons votre demande de devis.\n\nQuel type de marchandise souhaitez-vous transporter ?";
+            return "Commençons votre demande de devis. Quel type de marchandise souhaitez-vous transporter ?";
 
         case "pickup":
-            return "Quelle est l'adresse ou la ville de **chargement** (départ) ?";
+            return "Indiquez le lieu de chargement (départ) à l'aide de la recherche, du GPS ou de la carte ci-dessous.";
 
         case "dropoff":
-            return "Quelle est l'adresse ou la ville de **livraison** (arrivée) ?";
+            return "Indiquez maintenant le lieu de livraison (arrivée) sur la carte ou via la recherche d'adresse.";
 
         case "date":
-            return 'Quelle est votre **date de transport souhaitée** ?\n\n(Exemple: 25/12/2026 ou "dans 2 semaines")';
+            return "Quelle est votre date de transport souhaitée ? Choisissez un créneau rapide ou saisissez une date (ex: 25/12/2026).";
 
         case "contact_name":
-            return "Quel est votre **nom complet** (ou nom d'entreprise) ?";
+            return "Quel est votre nom complet ou le nom de votre entreprise ?";
 
         case "contact_email":
-            return "Quelle est votre **adresse email** de contact ?";
+            return "Quelle est votre adresse email de contact ?";
 
         case "contact_phone":
-            return "Quel est votre **numéro de téléphone** pour le suivi ?";
+            return "Quel est votre numéro de téléphone pour le suivi ?";
 
         case "category_questions":
             const question =
@@ -440,15 +440,15 @@ export function getStepMessage(state: QuoteFlowState): string {
             if (question) {
                 const current = state.currentQuestionIndex + 1;
                 const total = state.categoryQuestions.length;
-                return `**Détails de votre chargement** (${current}/${total})\n\n${question.question}`;
+                return `Détails de votre chargement (${current}/${total}) : ${question.question}`;
             }
             return "";
 
         case "notes":
-            return 'Avez-vous d\'autres **précisions** ou contraintes particulières à ajouter ?\n\n(Optionnel - répondez "non" ou cliquez sur Passer)';
+            return "Avez-vous d'autres précisions ou contraintes particulières à ajouter ? (Optionnel)";
 
         case "confirm":
-            return formatQuoteSummary(state.data);
+            return "Voici le récapitulatif complet de votre demande. Confirmez-vous ces informations ?";
 
         default:
             return "";
@@ -457,47 +457,66 @@ export function getStepMessage(state: QuoteFlowState): string {
 
 export function formatQuoteSummary(data: Partial<QuoteFlowData>): string {
     const lines = [
-        "📋 **Récapitulatif de votre demande**\n",
-        `🚚 **Type:** ${data.itemType || "Non spécifié"}`,
-        `📍 **Départ:** ${data.pickup || "Non spécifié"}`,
-        `📍 **Arrivée:** ${data.dropoff || "Non spécifié"}`,
-        `📅 **Date:** ${data.transportDate || "Non spécifié"}`,
-        `👤 **Client:** ${data.fullName || "Non spécifié"}`,
-        `📧 **Email:** ${data.email || "Non spécifié"}`,
-        `📱 **Tél:** ${data.phone || "Non spécifié"}`,
+        "Récapitulatif de votre demande",
+        `Type : ${data.itemType || "Non spécifié"}`,
+        `Départ : ${data.pickup || "Non spécifié"}`,
+        `Arrivée : ${data.dropoff || "Non spécifié"}`,
+        `Date : ${data.transportDate || "Non spécifié"}`,
+        `Client : ${data.fullName || "Non spécifié"}`,
+        `Email : ${data.email || "Non spécifié"}`,
+        `Téléphone : ${data.phone || "Non spécifié"}`,
     ];
 
     if (
         data.supplementaryInfo &&
         Object.keys(data.supplementaryInfo).length > 0
     ) {
-        // Only show relevant info keys (exclude internal ones if any)
         const info = data.supplementaryInfo;
         const relevantKeys = Object.keys(info).filter((k) => k !== "category");
         if (relevantKeys.length > 0) {
-            lines.push("\n**Détails techniques:**");
-            if (info.weight) lines.push(`  • Poids: ${info.weight}`);
-            if (info.dimensions)
-                lines.push(`  • Dimensions: ${info.dimensions}`);
-            if (info.accessInfo) lines.push(`  • Accès: ${info.accessInfo}`);
+            lines.push("Détails techniques :");
+            if (info.weight) lines.push(`- Poids : ${info.weight}`);
+            if (info.dimensions) lines.push(`- Dimensions : ${info.dimensions}`);
+            if (info.accessInfo) lines.push(`- Accès : ${info.accessInfo}`);
             if (info.specialRequirements)
-                lines.push(`  • Autres: ${info.specialRequirements}`);
+                lines.push(`- Précisions : ${info.specialRequirements}`);
             if (info.materialType)
-                lines.push(`  • Matériau: ${info.materialType}`);
+                lines.push(`- Matériau : ${info.materialType}`);
             if (info.containerSize)
-                lines.push(`  • Taille: ${info.containerSize}`);
+                lines.push(`- Taille : ${info.containerSize}`);
             if (info.containerType)
-                lines.push(`  • Type: ${info.containerType}`);
+                lines.push(`- Type : ${info.containerType}`);
         }
     }
 
     if (data.userNotes) {
-        lines.push(`\n📝 **Notes:** ${data.userNotes}`);
+        lines.push(`Notes : ${data.userNotes}`);
     }
 
-    lines.push("\n✅ **Confirmez-vous ces informations ?**");
+    lines.push("Confirmez-vous ces informations ?");
 
     return lines.join("\n");
+}
+
+/**
+ * Applique en un clic les coordonnées enregistrées d'un client connecté (nom, email, téléphone)
+ * et passe directement aux questions techniques de la catégorie.
+ */
+export function applyProfileContactsToFlow(
+    state: QuoteFlowState,
+    profile: { fullName: string; email: string; phone: string }
+): QuoteFlowState {
+    return {
+        ...state,
+        data: {
+            ...state.data,
+            fullName: profile.fullName.trim(),
+            email: profile.email.trim(),
+            phone: profile.phone.trim(),
+        },
+        currentStep: "category_questions",
+        currentQuestionIndex: 0,
+    };
 }
 
 /**

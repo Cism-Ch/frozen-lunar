@@ -359,4 +359,42 @@ model NewsletterSubscriber {
   @@map("newsletter_subscriber")
 }
 
+// --- Avis & Retours Clients collectés via le Chat Support ---
+
+enum FeedbackLabel {
+  COMPLIMENT
+  SUGGESTION
+  RECLAMATION
+  CONFLIT_LIVRAISON
+  BUG_TECHNIQUE
+  TARIF_DEVIS
+  AUTRE
+}
+
+enum FeedbackStatus {
+  NEW
+  IN_REVIEW
+  RESOLVED
+  ARCHIVED
+}
+
+model CustomerFeedback {
+  id          String         @id @default(cuid())
+  label       FeedbackLabel  @default(AUTRE)
+  tags        String[]       @default([])
+  sentiment   String         @default("neutral")
+  summary     String
+  rawMessage  String         @db.Text
+  contactInfo String?
+  source      String         @default("support_chat")
+  status      FeedbackStatus @default(NEW)
+  adminNotes  String?        @db.Text
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([label, status])
+  @@map("customer_feedback")
+}
+
 

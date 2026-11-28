@@ -22,6 +22,32 @@ const GEMINI_FALLBACK_MODELS = [
     "gemini-flash-latest",
 ] as const;
 
+// Circuit-breaker mémoire courte (60s) : évite de réessayer un modèle saturé (503/429/timeout)
+const MODEL_COOLDOWN_MS = 60_000;
+const modelCooldownUntil = new Map<string, number>();
+
+export function isModelCoolingDown(modelName: string, now = Date.now()): boolean {
+    const until = modelCooldownUntil.get(modelName);
+    if (!until) return false;
+    if (now >= until) {
+        modelCooldownUntil.delete(modelName);
+        return false;
+    }
+    return true;
+}
+
+export function markModelCoolingDown(
+    modelName: string,
+    durationMs = MODEL_COOLDOWN_MS,
+    now = Date.now()
+): void {
+    modelCooldownUntil.set(modelName, now + durationMs);
+}
+
+export function resetModelCooldownsForTest(): void {
+    modelCooldownUntil.clear();
+}
+
 /**
  * Retourne la liste ordonnée des modèles Gemini à tenter (modèle configuré + alias stables).
  */
@@ -586,6 +612,22 @@ export type SupportTutorialId =
     | "billing-help"
     | null;
 
+export type SupportFeedbackLabel =
+    | "COMPLIMENT"
+    | "SUGGESTION"
+    | "RECLAMATION"
+    | "CONFLIT_LIVRAISON"
+    | "BUG_TECHNIQUE"
+    | "TARIF_DEVIS"
+    | "AUTRE";
+
+export interface SupportFeedbackCandidate {
+    label: SupportFeedbackLabel;
+    tags: string[];
+    summary: string;
+    sentiment: Sentiment;
+}
+
 /**
  * Nettoie un message client avant injection dans le prompt pour limiter les risques de prompt injection.
  */
@@ -658,6 +700,48 @@ export function recoverSupportPayloadFromRawText(rawText: string): unknown {
     return null;
 }
 
+function parseFeedbackCandidate(
+    raw: unknown,
+    fallbackSentiment: Sentiment
+): SupportFeedbackCandidate | null {
+    if (!raw || typeof raw !== "object") return null;
+    const rec = raw as Record<string, unknown>;
+    const summary = typeof rec.summary === "string" ? rec.summary.trim() : "";
+    if (summary.length < 5) return null;
+
+    const validLabels: SupportFeedbackLabel[] = [
+        "COMPLIMENT",
+        "SUGGESTION",
+        "RECLAMATION",
+        "CONFLIT_LIVRAISON",
+        "BUG_TECHNIQUE",
+        "TARIF_DEVIS",
+        "AUTRE",
+    ];
+    const label: SupportFeedbackLabel = validLabels.includes(
+        rec.label as SupportFeedbackLabel
+    )
+        ? (rec.label as SupportFeedbackLabel)
+        : "AUTRE";
+
+    const tags = Array.isArray(rec.tags)
+        ? rec.tags
+              .filter((t): t is string => typeof t === "string")
+              .map((t) => t.trim())
+              .filter((t) => t.length >= 2 && t.length <= 32)
+              .slice(0, 5)
+        : [];
+
+    const validSentiments: Sentiment[] = ["positive", "neutral", "negative"];
+    const sentiment: Sentiment = validSentiments.includes(
+        rec.sentiment as Sentiment
+    )
+        ? (rec.sentiment as Sentiment)
+        : fallbackSentiment;
+
+    return { label, tags, summary: summary.slice(0, 240), sentiment };
+}
+
 /**
  * Normalise la réponse JSON structurée du support IA.
  */
@@ -671,6 +755,7 @@ function parseSupportAiPayload(
     shouldEscalate: boolean;
     suggestedAction?: SupportSuggestedAction;
     tutorialId?: SupportTutorialId;
+    feedbackCandidate?: SupportFeedbackCandidate | null;
     source: "gemini" | "openrouter";
 } | null {
     if (!raw || typeof raw !== "object") return null;
@@ -704,18 +789,25 @@ function parseSupportAiPayload(
     )
         ? (record.tutorialId as Exclude<SupportTutorialId, null>)
         : null;
+    const sentiment: Sentiment = validSentiments.includes(
+        record.sentiment as Sentiment
+    )
+        ? (record.sentiment as Sentiment)
+        : "neutral";
 
     return {
         message: record.message.trim(),
         category: validCategories.includes(record.category as QueryCategory)
             ? (record.category as QueryCategory)
             : "general",
-        sentiment: validSentiments.includes(record.sentiment as Sentiment)
-            ? (record.sentiment as Sentiment)
-            : "neutral",
+        sentiment,
         shouldEscalate: Boolean(record.shouldEscalate),
         suggestedAction,
         tutorialId,
+        feedbackCandidate: parseFeedbackCandidate(
+            record.feedbackCandidate,
+            sentiment
+        ),
         source,
     };
 }
@@ -735,6 +827,7 @@ export async function generateSupportAiResponse(
     shouldEscalate: boolean;
     suggestedAction?: SupportSuggestedAction;
     tutorialId?: SupportTutorialId;
+    feedbackCandidate?: SupportFeedbackCandidate | null;
     source: "gemini" | "openrouter" | "resilient_local";
 } | null> {
     const hasGemini = isGeminiAvailable();
@@ -782,15 +875,23 @@ export async function generateSupportAiResponse(
                 "sentiment": "positive" | "neutral" | "negative",
                 "shouldEscalate": true | false,
                 "suggestedAction": "start_quote_flow" | "contact_human" | null,
-                "tutorialId": "quote-request" | "track-transport" | "services-overview" | "billing-help" | null
+                "tutorialId": "quote-request" | "track-transport" | "services-overview" | "billing-help" | null,
+                "feedbackCandidate": {
+                    "label": "COMPLIMENT" | "SUGGESTION" | "RECLAMATION" | "CONFLIT_LIVRAISON" | "BUG_TECHNIQUE" | "TARIF_DEVIS" | "AUTRE",
+                    "tags": ["tag1", "tag2"],
+                    "summary": "Résumé clair en 1 phrase pour les administrateurs",
+                    "sentiment": "positive" | "neutral" | "negative"
+                } | null
             }
         `;
 
-    // Niveau 1 : Google AI (Gemini avec bascule automatique si un modèle configuré est déprécié/404)
+    // Niveau 1 : Google AI (Gemini avec circuit-breaker 60s + bascule rapide vers OpenRouter NVIDIA Nemotron)
     if (hasGemini) {
         const client = getGeminiClient();
         if (client) {
-            const candidates = getGeminiCandidateModels();
+            const candidates = getGeminiCandidateModels().filter(
+                (m) => !isModelCoolingDown(m)
+            );
             for (const modelName of candidates) {
                 try {
                     const model = client.getGenerativeModel({
@@ -809,7 +910,7 @@ export async function generateSupportAiResponse(
                         return recoverSupportPayloadFromRawText(rawText);
                     };
 
-                    const parsed = await withTimeout(call(), 10000);
+                    const parsed = await withTimeout(call(), 7000);
                     const normalized = parseSupportAiPayload(parsed, "gemini");
                     if (normalized) return normalized;
                 } catch (error: unknown) {
@@ -820,8 +921,11 @@ export async function generateSupportAiResponse(
                         errMsg.includes("403") ||
                         errMsg.toLowerCase().includes("api_key_invalid");
 
+                    // Met ce modèle en pause 60s (circuit-breaker) pour éviter les timeouts répétés
+                    markModelCoolingDown(modelName);
+
                     logger.warn(
-                        `Gemini model "${modelName}" failed (${isAuthFatal ? "auth error" : "trying next alias"})`,
+                        `Gemini model "${modelName}" failed (${isAuthFatal ? "auth error" : "circuit-breaker 60s, trying next"})`,
                         { error: errMsg }
                     );
 
@@ -834,13 +938,13 @@ export async function generateSupportAiResponse(
         }
     }
 
-    // Niveau 2 : OpenRouter (fallback multi-modèles)
+    // Niveau 2 : OpenRouter (NVIDIA Nemotron 3.5 Lightning -> Super VL)
     if (hasOpenRouter) {
         const orResult = await callOpenRouterChat({
             userPrompt: prompt,
             maxTokens: 1200,
             temperature: 0.55,
-            timeoutMs: 15000,
+            timeoutMs: 12000,
         });
 
         if (orResult.success) {

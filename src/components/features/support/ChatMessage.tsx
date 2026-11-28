@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { Message } from "@/lib/support-agent/types";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,6 +12,34 @@ import { motion } from "framer-motion";
 interface ChatMessageProps {
     message: Message;
     className?: string;
+}
+
+/**
+ * Supprime les emojis bruts et convertit proprement le gras markdown (`**texte**`)
+ * sans jamais afficher d'étoiles `*` littérales dans les bulles de l'assistant.
+ */
+function renderCleanMessageContent(raw: string, isUser: boolean) {
+    if (isUser) return raw;
+
+    const cleaned = raw
+        .replace(
+            /[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\uFE0F]/gu,
+            ""
+        )
+        .replace(/^\s*\*\s+/gm, "• ")
+        .trim();
+
+    const parts = cleaned.split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((part, idx) => {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+            return (
+                <strong key={idx} className="font-semibold">
+                    {part.slice(2, -2)}
+                </strong>
+            );
+        }
+        return <Fragment key={idx}>{part.replace(/\*/g, "")}</Fragment>;
+    });
 }
 
 export function ChatMessage({ message, className }: ChatMessageProps) {
@@ -59,7 +88,7 @@ export function ChatMessage({ message, className }: ChatMessageProps) {
                         <TypingIndicator />
                     ) : (
                         <p className="break-words whitespace-pre-wrap">
-                            {message.content}
+                            {renderCleanMessageContent(message.content, isUser)}
                         </p>
                     )}
                 </div>
