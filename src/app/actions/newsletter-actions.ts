@@ -116,6 +116,7 @@ function buildNewsletterHtml(params: {
 export async function subscribeNewsletterAction(input: {
     email: string;
     source?: string;
+    website?: string;
 }): Promise<{
     data: {
         subscribed: boolean;
@@ -125,6 +126,20 @@ export async function subscribeNewsletterAction(input: {
     error: string | null;
 }> {
     try {
+        // Piège honeypot anti-bot (aucune écriture DB ni envoi email si rempli)
+        if (input.website && input.website.trim().length > 0) {
+            logger.warn("Newsletter honeypot triggered (bot discarded)");
+            return {
+                data: {
+                    subscribed: true,
+                    alreadySubscribed: false,
+                    message:
+                        "Merci ! Votre inscription à la newsletter HBC Logistique est confirmée.",
+                },
+                error: null,
+            };
+        }
+
         const rl = await checkRateLimit({
             scope: "newsletter-subscribe",
             limit: 5,

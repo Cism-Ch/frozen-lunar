@@ -337,3 +337,126 @@ export async function checkRateLimit(
         strikes: 0,
     };
 }
+
+export interface ActiveRateLimitBan {
+    scope: string;
+    identifier: string;
+    remainingSeconds: number;
+    remainingLabel: string;
+    source: "redis" | "memory";
+}
+
+function parseBanKey(key: string): { scope: string; identifier: string } | null {
+    if (!key.startsWith("rl:") || !key.endsWith(":ban")) return null;
+    const inner = key.slice(3, -4); // retire "rl:" et ":ban"
+    const sep = inner.indexOf(":");
+    if (sep <= 0 || sep >= inner.length - 1) return null;
+    return {
+        scope: inner.slice(0, sep),
+        identifier: inner.slice(sep + 1),
+    };
+}
+
+/**
+ * Liste les blocages journaliers (24h) actuellement actifs (Upstash Redis ou mémoire locale).
+ */
+export async function listActiveRateLimitBans(
+    maxItems = 100
+): Promise<ActiveRateLimitBan[]> {
+    const config = resolveUpstashRedisConfig();
+    const results: ActiveRateLimitBan[] = [];
+
+    if (config.isConfigured) {
+        try {
+            const keys = await redis.keys("rl:*:ban");
+            const bounded = keys.slice(0, maxItems);
+            for (const key of bounded) {
+                const parsed = parseBanKey(key);
+                if (!parsed) continue;
+                const ttl = await redis.ttl(key);
+                if (ttl > 0) {
+                    results.push({
+                        scope: parsed.scope,
+                        identifier: parsed.identifier,
+                        remainingSeconds: ttl,
+                        remainingLabel: formatDurationFr(ttl),
+                        source: "redis",
+                    });
+                }
+            }
+            return results.sort((a, b) => b.remainingSeconds - a.remainingSeconds);
+        } catch (error: unknown) {
+            logger.warn("listActiveRateLimitBans Redis error", {
+                error: error instanceof Error ? error.message : String(error),
+            });
+            return [];
+        }
+    }
+
+    const now = Date.now();
+    for (const key of memoryStore.keys()) {
+        const parsed = parseBanKey(key);
+        if (!parsed) continue;
+        const ttl = memGetTtlSeconds(key, now);
+        if (ttl > 0) {
+            results.push({
+                scope: parsed.scope,
+                identifier: parsed.identifier,
+                remainingSeconds: ttl,
+                remainingLabel: formatDurationFr(ttl),
+                source: "memory",
+            });
+        }
+        if (results.length >= maxItems) break;
+    }
+
+    return results.sort((a, b) => b.remainingSeconds - a.remainingSeconds);
+}
+
+/**
+ * Lève immédiatement un blocage 24h (et réinitialise cooldown, strikes et compteurs) pour un scope + identifiant.
+ */
+export async function unbanRateLimitEntry(
+    scope: string,
+    identifier: string
+): Promise<boolean> {
+    const cleanScope = scope.trim();
+    const cleanId = identifier.trim();
+    if (!cleanScope || !cleanId) return false;
+
+    const base = `rl:${cleanScope}:${cleanId}`;
+    const keysToDelete = [
+        `${base}:ban`,
+        `${base}:cd`,
+        `${base}:strikes`,
+        `${base}:day`,
+        base,
+    ];
+
+    const config = resolveUpstashRedisConfig();
+    if (config.isConfigured) {
+        try {
+            await redis.del(...keysToDelete);
+            logger.info("Admin unbanned rate-limit entry (Redis)", {
+                scope: cleanScope,
+                identifier: cleanId,
+            });
+            return true;
+        } catch (error: unknown) {
+            logger.warn("unbanRateLimitEntry Redis error", {
+                scope: cleanScope,
+                error: error instanceof Error ? error.message : String(error),
+            });
+            return false;
+        }
+    }
+
+    for (const k of keysToDelete) {
+        memoryStore.delete(k);
+    }
+    logger.info("Admin unbanned rate-limit entry (memory)", {
+        scope: cleanScope,
+        identifier: cleanId,
+    });
+    return true;
+}

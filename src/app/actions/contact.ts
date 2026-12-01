@@ -84,6 +84,26 @@ export async function sendContactMessageAction(
     input: unknown
 ): Promise<ContactActionResult> {
     try {
+        // Piège honeypot anti-bot (si un robot remplit le champ invisible `website`, on simule un succès sans écrire en DB ni envoyer d'email)
+        if (
+            input &&
+            typeof input === "object" &&
+            "website" in input &&
+            typeof (input as { website?: unknown }).website === "string" &&
+            (input as { website: string }).website.trim().length > 0
+        ) {
+            logger.warn("Contact form honeypot triggered (bot discarded)");
+            return {
+                data: {
+                    success: true,
+                    message:
+                        "Votre message a bien été envoyé. Notre équipe vous répondra sous 24h ouvrées.",
+                    id: "filtered",
+                },
+                error: null,
+            };
+        }
+
         const rl = await checkRateLimit({
             scope: "contact-form",
             limit: 4,

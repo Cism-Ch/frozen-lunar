@@ -1,12 +1,18 @@
 "use server";
 
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth-guard";
 import {
     getSystemHealthReport,
     HealthReport,
     isRedisConfigured,
 } from "@/lib/health-check";
+import {
+    listActiveRateLimitBans,
+    unbanRateLimitEntry,
+    type ActiveRateLimitBan,
+} from "@/lib/rate-limit";
 import {
     EMAIL_SENDER,
     isAnyEmailProviderConfigured,
@@ -172,6 +178,78 @@ export async function sendTestAlertEmailAction(input?: {
                 error instanceof Error
                     ? error.message
                     : "Erreur lors de l'envoi de l'email de test.",
+        };
+    }
+}
+
+const unbanSchema = z.object({
+    scope: z.string().trim().min(1, "Scope requis").max(80),
+    identifier: z.string().trim().min(1, "Identifiant requis").max(200),
+});
+
+/**
+ * Liste les IP / identifiants actuellement sous blocage journalier (24h) pour la console admin.
+ */
+export async function getActiveRateLimitBansAction(): Promise<{
+    data: ActiveRateLimitBan[] | null;
+    error: string | null;
+}> {
+    try {
+        await requireAdmin();
+        const bans = await listActiveRateLimitBans(100);
+        return { data: bans, error: null };
+    } catch (error: unknown) {
+        logger.error("getActiveRateLimitBansAction error", error);
+        return {
+            data: null,
+            error:
+                error instanceof Error
+                    ? error.message
+                    : "Impossible de récupérer la liste des blocages actifs.",
+        };
+    }
+}
+
+/**
+ * Lève immédiatement un blocage journalier (24h) depuis la console admin (/admin/status).
+ */
+export async function unbanRateLimitAction(input: {
+    scope: string;
+    identifier: string;
+}): Promise<{ data: { unbanned: boolean } | null; error: string | null }> {
+    try {
+        await requireAdmin();
+        const parsed = unbanSchema.safeParse(input);
+        if (!parsed.success) {
+            return {
+                data: null,
+                error:
+                    parsed.error.issues[0]?.message ||
+                    "Paramètres de déblocage invalides.",
+            };
+        }
+
+        const ok = await unbanRateLimitEntry(
+            parsed.data.scope,
+            parsed.data.identifier
+        );
+        if (!ok) {
+            return {
+                data: null,
+                error: "Échec du déblocage sur le stockage de limitation.",
+            };
+        }
+
+        revalidatePath("/admin/status");
+        return { data: { unbanned: true }, error: null };
+    } catch (error: unknown) {
+        logger.error("unbanRateLimitAction error", error);
+        return {
+            data: null,
+            error:
+                error instanceof Error
+                    ? error.message
+                    : "Erreur lors du déblocage de l'identifiant.",
         };
     }
 }

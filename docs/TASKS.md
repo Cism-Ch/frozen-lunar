@@ -11,9 +11,9 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | [>] IN PROGRESS         |  |  [?] ROADMAP            |  |       [X] ARCHIVES      |
 +-------------------------+  +-------------------------+  +-------------------------+
-| (None)                  |  | (None)                  |  | [x] SP 01..37 (Archived)|
+|                         |  |                         |  | [x] SP 01..38 (Archived)|
 |                         |  |                         |  | [x] TASK-KYC-03..04     |
-|                         |  |                         |  | [x] TASK-SEC-07..11     |
+|                         |  |                         |  | [x] TASK-SEC-07..17     |
 |                         |  |                         |  | [x] TASK-PERF-03..04    |
 |                         |  |                         |  | [x] TASK-SUP-03..04     |
 |                         |  |                         |  | [x] TASK-PRT-01..02     |
@@ -28,6 +28,42 @@
 |                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 53: Admin IP Unban Console & New-IP Admin Login Alerts
+
+- [x] **`TASK-SEC-16` - Admin Security Console: List Active 24h Bans & 1-Click Unban**
+  - **Target files:** `src/lib/rate-limit.ts`, `src/app/actions/health-actions.ts`, `src/components/features/status/StatusDashboard.tsx`, `src/data/changelog.json`, `tests/unit/admin-security-console.test.ts`
+  - **Criteria:** [x] Exposed `listActiveRateLimitBans()` & `unbanRateLimitEntry()` (Redis + memory fallback), wired admin-guarded Server Actions, and rendered the 1-click unban security panel on `/admin/status`.
+
+- [x] **`TASK-SEC-17` - Non-Blocking Admin New-IP Login Security Email Alert**
+  - **Target files:** `src/lib/admin-security-alerts.ts`, `src/lib/auth.ts`, `tests/unit/admin-security-console.test.ts`
+  - **Criteria:** [x] Added `databaseHooks.session.create.after` detecting unseen IPs on `role === "admin"` login (30d Redis/memory set) with non-blocking `AdminAlertEmail`; verified `6/6` tests, `pnpm next build` (`37/37`), `100/100` RSI eval & guardrail PASS.
+
+---
+
+## Completed Sprint 52: Invisible Honeypot Anti-Bot & Production CVE Remediation
+
+- [x] **`TASK-SEC-14` - Add Zero-Friction Honeypot Anti-Bot Trap on Contact & Newsletter Forms**
+  - **Target files:** `src/app/actions/contact.ts`, `src/app/contact/page.tsx`, `src/app/actions/newsletter-actions.ts`, `src/components/layout/Footer.tsx`, `tests/unit/honeypot-antibot.test.ts`
+  - **Criteria:** [x] Silently discarded bot submissions when hidden `website` honeypot field is filled (zero DB write, zero email sent, zero friction for real users); verified `2/2` PASS.
+
+- [x] **`TASK-SEC-15` - Audit & Remediate High/Critical Production Dependency CVEs**
+  - **Target files:** `package.json`, `pnpm-lock.yaml`
+  - **Criteria:** [x] Remediated 40 advisories (12 high) down to **0 known vulnerabilities** (`pnpm audit --prod --audit-level=high`) via semver-safe `pnpm.overrides` + `vite@^8.1.6`; verified `pnpm next build` (`37/37`) and RSI eval (`100/100` PASS).
+
+---
+
+## Completed Sprint 51: Auth Brute-Force Shield, `trustedOrigins` & Supabase RLS Lockdown
+
+- [x] **`TASK-SEC-12` - Wrap `/api/auth/[...all]` with 3-Tier Rate-Limit & Strict `trustedOrigins`**
+  - **Target files:** `src/app/api/auth/[...all]/route.ts`, `src/lib/auth.ts`, `tests/unit/auth-shield.test.ts`
+  - **Criteria:** [x] Enforced progressive 3-tier `checkRateLimit` on `POST /api/auth/sign-in/*`, `sign-up/*` & reset with `429` + `Retry-After`; configured explicit `trustedOrigins` in `src/lib/auth.ts`; verified `2/2` PASS.
+
+- [x] **`TASK-SEC-13` - Enable Row Level Security (RLS) Across All Public Supabase Tables**
+  - **Target files:** `prisma/rls_lockdown.sql`
+  - **Criteria:** [x] Executed `prisma/rls_lockdown.sql` on Supabase PostgreSQL enabling `ROW LEVEL SECURITY` across 100% of public tables; verified `100/100` RSI PASS.
 
 ---
 
@@ -183,16 +219,4 @@
 
 ---
 
-## Completed Sprint 38: Dedicated Admin KYC Validation Queue & Verified Client Visual Indicators
-
-- [x] **`TASK-KYC-03` - Dedicated Admin `KycValidationQueue` Component on `/admin/users`**
-  - **Target files:** `src/components/features/admin/KycValidationQueue.tsx`, `src/components/features/admin/UserList.tsx`
-  - **Criteria:** [x] Created a dedicated intuitive card-based component managing all clients with uploaded KYC documents (filters: All / À valider / Profils validés / Refusés, inline Open/Download/Approve/Reject with optional rejection reason, live status update, green ring around verified user icons).
-
-- [x] **`TASK-KYC-04` - Green Circle Ring & Verified Badge in Client Space**
-  - **Target files:** `src/components/features/client/ClientSpaceDashboard.tsx`
-  - **Criteria:** [x] Displayed an emerald green circle ring around the User icon and a prominent "Profil validé" badge in the Espace Client header when KYC status is `VERIFIED`; validated with `pnpm next build` (`36/36` routes) and `python evals/run_fullstack_eval.py --quick` (`100/100` PASS).
-
----
-
-> Sprints 32–37 archived in `docs/archive/tasks/SPRINT_32_37_ARCHIVE.md`.
+> Sprints 32–38 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).

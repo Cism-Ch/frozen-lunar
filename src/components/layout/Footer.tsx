@@ -35,6 +35,7 @@ function XIcon({ className }: { className?: string }) {
 export function Footer() {
     const currentYear = new Date().getFullYear();
     const [newsletterEmail, setNewsletterEmail] = useState("");
+    const [newsletterTrap, setNewsletterTrap] = useState("");
     const [subscribing, setSubscribing] = useState(false);
     const [subscribed, setSubscribed] = useState(false);
 
@@ -48,6 +49,7 @@ export function Footer() {
             const res = await subscribeNewsletterAction({
                 email: trimmed,
                 source: "footer",
+                website: newsletterTrap,
             });
             if (res.error || !res.data) {
                 toast.error(
@@ -258,8 +260,20 @@ export function Footer() {
                             ) : (
                                 <form
                                     onSubmit={handleNewsletterSubmit}
-                                    className="flex flex-col justify-center gap-2 sm:flex-row sm:justify-start"
+                                    className="relative flex flex-col justify-center gap-2 sm:flex-row sm:justify-start"
                                 >
+                                    <input
+                                        type="text"
+                                        name="website"
+                                        tabIndex={-1}
+                                        autoComplete="off"
+                                        aria-hidden="true"
+                                        value={newsletterTrap}
+                                        onChange={(e) =>
+                                            setNewsletterTrap(e.target.value)
+                                        }
+                                        className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+                                    />
                                     <Input
                                         type="email"
                                         required

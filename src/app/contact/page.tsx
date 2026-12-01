@@ -33,6 +33,7 @@ export default function ContactPage() {
         email: "",
         phone: "",
         message: "",
+        website: "", // Honeypot invisible anti-bot
     });
     const contactInfo = [
         {
@@ -208,6 +209,7 @@ export default function ContactPage() {
                                                             email: "",
                                                             phone: "",
                                                             message: "",
+                                                            website: "",
                                                         });
                                                     }}
                                                     className="mt-4"
@@ -253,6 +255,33 @@ export default function ContactPage() {
                                                 }}
                                                 className="space-y-4"
                                             >
+                                                {/* Champ honeypot invisible (piège anti-bot sans friction UX) */}
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                                                >
+                                                    <label htmlFor="contact-website">
+                                                        Site web
+                                                    </label>
+                                                    <input
+                                                        id="contact-website"
+                                                        name="website"
+                                                        type="text"
+                                                        tabIndex={-1}
+                                                        autoComplete="off"
+                                                        value={formData.website}
+                                                        onChange={(e) =>
+                                                            setFormData(
+                                                                (prev) => ({
+                                                                    ...prev,
+                                                                    website:
+                                                                        e.target
+                                                                            .value,
+                                                                })
+                                                            )
+                                                        }
+                                                    />
+                                                </div>
                                                 <motion.div
                                                     className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                                                     initial={{

@@ -3,6 +3,20 @@
   "freshnessWindowDays": 14,
   "entries": [
     {
+      "key": "rel-2026-12-s51-53",
+      "version": "1.14.0",
+      "sprint": "Sprints 51–53",
+      "publishedAt": "2026-12-01T18:15:00Z",
+      "category": "security",
+      "title": "Bouclier Auth & RLS Supabase, Honeypot Anti-Bot, 0 CVE & Console Déblocage IP",
+      "summary": "Durcissement complet de la sécurité en production : protection anti-bruteforce Better-Auth, verrouillage RLS 100% Supabase, piège Honeypot invisible, 0 CVE prod, console admin de déblocage 24h et alertes connexion admin nouvelle IP.",
+      "highlights": [
+        "Bouclier 3 paliers sur /api/auth/[...all] (sign-in, sign-up, reset) + trustedOrigins explicites et verrouillage ROW LEVEL SECURITY sur 100% des tables Supabase.",
+        "Honeypot invisible sans friction sur Contact et Newsletter + assainissement complet des dépendances (de 40 vulnérabilités à 0 CVE en production).",
+        "Console admin « Sécurité & IP Bloquées (24h) » sur /admin/status avec déblocage en 1 clic, et alerte email automatique lors d'une connexion admin depuis une nouvelle IP."
+      ]
+    },
+    {
       "key": "rel-2026-11-s50",
       "version": "1.13.0",
       "sprint": "Sprint 50",

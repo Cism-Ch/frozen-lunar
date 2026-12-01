@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -18,7 +18,9 @@ import {
     RefreshCw,
     Send,
     Server,
+    ShieldAlert,
     ShieldCheck,
+    Unlock,
     XCircle,
     Zap,
 } from "lucide-react";
@@ -43,10 +45,13 @@ import type {
     ServiceStatus,
 } from "@/lib/health-check";
 import {
+    getActiveRateLimitBansAction,
     getAdminHealthReportAction,
     sendTestAlertEmailAction,
+    unbanRateLimitAction,
     type AdminHealthSnapshot,
 } from "@/app/actions/health-actions";
+import type { ActiveRateLimitBan } from "@/lib/rate-limit";
 
 interface StatusDashboardProps {
     mode: "public" | "admin";
@@ -192,6 +197,70 @@ export function StatusDashboard({
         provider: string;
         sentAt: string;
     } | null>(null);
+
+    // Console admin des IP / identifiants bloqués 24h
+    const [activeBans, setActiveBans] = useState<ActiveRateLimitBan[]>([]);
+    const [isLoadingBans, setIsLoadingBans] = useState(false);
+    const [unbanningKey, setUnbanningKey] = useState<string | null>(null);
+
+    const loadActiveBans = useCallback(async () => {
+        if (mode !== "admin") return;
+        setIsLoadingBans(true);
+        try {
+            const res = await getActiveRateLimitBansAction();
+            if (!res.error && res.data) {
+                setActiveBans(res.data);
+            }
+        } finally {
+            setIsLoadingBans(false);
+        }
+    }, [mode]);
+
+    useEffect(() => {
+        if (mode !== "admin") return;
+        let cancelled = false;
+        async function fetchInitialBans() {
+            const res = await getActiveRateLimitBansAction();
+            if (!cancelled && !res.error && res.data) {
+                setActiveBans(res.data);
+            }
+        }
+        void fetchInitialBans();
+        return () => {
+            cancelled = true;
+        };
+    }, [mode]);
+
+    const handleUnban = async (ban: ActiveRateLimitBan) => {
+        const key = `${ban.scope}:${ban.identifier}`;
+        setUnbanningKey(key);
+        try {
+            const res = await unbanRateLimitAction({
+                scope: ban.scope,
+                identifier: ban.identifier,
+            });
+            if (res.error || !res.data?.unbanned) {
+                toast.error(
+                    res.error || "Impossible de lever le blocage."
+                );
+                return;
+            }
+            setActiveBans((prev) =>
+                prev.filter(
+                    (b) =>
+                        !(
+                            b.scope === ban.scope &&
+                            b.identifier === ban.identifier
+                        )
+                )
+            );
+            toast.success(
+                `Accès rétabli pour ${ban.identifier} (${ban.scope}).`
+            );
+        } finally {
+            setUnbanningKey(null);
+        }
+    };
 
     const handleRefresh = useCallback(
         async (forceBypassCache = false) => {
@@ -608,6 +677,111 @@ export function StatusDashboard({
                                     </span>{" "}
                                     ({formatTime(lastTestResult.sentAt)}).
                                 </p>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    {/* Console Sécurité & IP Bloquées (24h) */}
+                    <Card className="border-amber-500/20">
+                        <CardHeader>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <CardTitle className="flex items-center gap-2 text-lg">
+                                    <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                                    Sécurité &amp; IP Bloquées (24h)
+                                </CardTitle>
+                                <div className="flex items-center gap-2">
+                                    <Badge
+                                        variant={
+                                            activeBans.length > 0
+                                                ? "destructive"
+                                                : "secondary"
+                                        }
+                                    >
+                                        {activeBans.length} blocage
+                                        {activeBans.length > 1 ? "s" : ""} actif
+                                        {activeBans.length > 1 ? "s" : ""}
+                                    </Badge>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => void loadActiveBans()}
+                                        disabled={isLoadingBans}
+                                        className="gap-1.5"
+                                    >
+                                        <RefreshCw
+                                            className={`h-3.5 w-3.5 ${isLoadingBans ? "animate-spin" : ""}`}
+                                        />
+                                        Actualiser
+                                    </Button>
+                                </div>
+                            </div>
+                            <CardDescription>
+                                Liste les adresses IP ou identifiants suspendus
+                                24h par le bouclier anti-abus (authentification,
+                                formulaires publics, uploads S3). Débloquez un
+                                client légitime en un clic.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {activeBans.length === 0 ? (
+                                <div className="bg-muted/30 text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed p-4 text-sm">
+                                    <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                    Aucun blocage journalier actif actuellement.
+                                </div>
+                            ) : (
+                                <div className="divide-y rounded-lg border">
+                                    {activeBans.map((ban) => {
+                                        const rowKey = `${ban.scope}:${ban.identifier}`;
+                                        const isUnbanning =
+                                            unbanningKey === rowKey;
+                                        return (
+                                            <div
+                                                key={rowKey}
+                                                className="flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center"
+                                            >
+                                                <div className="min-w-0 space-y-1">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <Badge
+                                                            variant="outline"
+                                                            className="font-mono text-xs"
+                                                        >
+                                                            {ban.scope}
+                                                        </Badge>
+                                                        <span className="truncate font-mono text-sm font-medium">
+                                                            {ban.identifier}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-muted-foreground text-xs">
+                                                        Temps restant :{" "}
+                                                        <span className="font-medium">
+                                                            {ban.remainingLabel}
+                                                        </span>{" "}
+                                                        • Source :{" "}
+                                                        <span className="font-mono">
+                                                            {ban.source}
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    disabled={isUnbanning}
+                                                    onClick={() =>
+                                                        void handleUnban(ban)
+                                                    }
+                                                    className="shrink-0 gap-1.5 border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
+                                                >
+                                                    <Unlock className="h-3.5 w-3.5" />
+                                                    {isUnbanning
+                                                        ? "Déblocage..."
+                                                        : "Débloquer"}
+                                                </Button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             )}
                         </CardContent>
                     </Card>
