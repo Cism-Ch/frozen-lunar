@@ -13,7 +13,7 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | (None)                  |  | (None)                  |  | [x] SP 01..37 (Archived)|
 |                         |  |                         |  | [x] TASK-KYC-03..04     |
-|                         |  |                         |  | [x] TASK-SEC-07..08     |
+|                         |  |                         |  | [x] TASK-SEC-07..11     |
 |                         |  |                         |  | [x] TASK-PERF-03..04    |
 |                         |  |                         |  | [x] TASK-SUP-03..04     |
 |                         |  |                         |  | [x] TASK-PRT-01..02     |
@@ -28,6 +28,22 @@
 |                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 50: Progressive 3-Tier Rate-Limiting (Cooldown + 24h Ban) & S3 Upload Hardening
+
+- [x] **`TASK-SEC-09` - Progressive 3-Tier Rate-Limit Engine (Window -> Cooldown -> 24h Daily Ban)**
+  - **Target files:** `src/lib/rate-limit.ts`
+  - **Criteria:** [x] Upgraded `checkRateLimit` with escalating cooldowns (2 min -> 15 min), 24h daily ban at strike 3, optional `dailyLimit` cap, accurate `retryAfterSeconds` TTL, formatted French messages, and local memory fallback.
+
+- [x] **`TASK-SEC-10` - Harden S3 Upload Routes (`POST /api/upload` & `getPresignedUploadUrlAction`)**
+  - **Target files:** `src/app/api/upload/route.ts`, `src/app/actions/upload-management.ts`
+  - **Criteria:** [x] Unified both upload paths on `s3-upload` progressive limit (12/10m, 40/24h, `Retry-After` header), aligned max size (4 MB) & `fleet-images` PDF block, enforced MIME-matched extensions + `crypto.randomUUID()` keys, and added early `Content-Length` 413 guard.
+
+- [x] **`TASK-SEC-11` - Enforce Progressive Limits Across All Sensitive Forms & Regression Tests**
+  - **Target files:** `src/app/actions/partner-actions.ts`, `src/app/actions/quote-management.ts`, `src/app/actions/contact.ts`, `src/app/actions/newsletter-actions.ts`, `src/app/actions/feedback-actions.ts`, `src/app/actions/auth-actions.ts`, `tests/unit/rate-limit-progressive.test.ts`
+  - **Criteria:** [x] Replaced ad-hoc partner rate-limit with IP + email progressive limits; wired daily caps & formatted cooldown/ban messages across all sensitive forms; verified with `vitest` (`10/10`), `pnpm next build` (`37/37`), and RSI eval (`100/100` PASS).
 
 ---
 

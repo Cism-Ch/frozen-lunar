@@ -127,13 +127,16 @@ export async function subscribeNewsletterAction(input: {
     try {
         const rl = await checkRateLimit({
             scope: "newsletter-subscribe",
-            limit: 6,
+            limit: 5,
             windowSeconds: 600,
+            dailyLimit: 10,
         });
         if (!rl.allowed) {
             return {
                 data: null,
-                error: "Trop de tentatives récentes. Veuillez patienter quelques minutes.",
+                error:
+                    rl.message ||
+                    "Trop de tentatives récentes. Veuillez patienter quelques minutes.",
             };
         }
 

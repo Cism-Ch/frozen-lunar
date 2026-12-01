@@ -8,8 +8,7 @@ import {
     Prisma,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { redis } from "@/lib/redis";
-import { isRedisConfigured } from "@/lib/health-check";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { requireAdmin } from "@/lib/auth-guard";
 import {
     EMAIL_SENDER,
@@ -149,42 +148,6 @@ export interface PartnerApplicationItem {
     createdAt: string;
 }
 
-const RATE_LIMIT_MAX = 5;
-const RATE_LIMIT_WINDOW_SEC = 900; // 15 minutes
-const memoryPartnerRateLimit = new Map<
-    string,
-    { count: number; resetAt: number }
->();
-
-async function isPartnerRateLimited(identifier: string): Promise<boolean> {
-    const key = `ratelimit:partner:${identifier.toLowerCase()}`;
-
-    if (isRedisConfigured()) {
-        try {
-            const count = await redis.incr(key);
-            if (count === 1) {
-                await redis.expire(key, RATE_LIMIT_WINDOW_SEC);
-            }
-            return count > RATE_LIMIT_MAX;
-        } catch {
-            // Repli mémoire
-        }
-    }
-
-    const now = Date.now();
-    const existing = memoryPartnerRateLimit.get(key);
-    if (!existing || existing.resetAt <= now) {
-        memoryPartnerRateLimit.set(key, {
-            count: 1,
-            resetAt: now + RATE_LIMIT_WINDOW_SEC * 1000,
-        });
-        return false;
-    }
-
-    existing.count += 1;
-    return existing.count > RATE_LIMIT_MAX;
-}
-
 function toPartnerItem(app: PartnerApplication): PartnerApplicationItem {
     return {
         id: app.id,
@@ -237,10 +200,30 @@ export async function submitPartnerApplicationAction(
 
         const v = parsed.data;
 
-        if (await isPartnerRateLimited(v.email)) {
+        // Double protection progressive : par IP ET par adresse email (cooldown + ban 24h)
+        const [ipRl, emailRl] = await Promise.all([
+            checkRateLimit({
+                scope: "partner-apply-ip",
+                limit: 3,
+                windowSeconds: 900,
+                dailyLimit: 8,
+            }),
+            checkRateLimit({
+                scope: "partner-apply-email",
+                identifier: v.email.toLowerCase(),
+                limit: 2,
+                windowSeconds: 900,
+                dailyLimit: 5,
+            }),
+        ]);
+
+        if (!ipRl.allowed || !emailRl.allowed) {
             return {
                 data: null,
-                error: "Trop de tentatives récentes pour cette adresse email. Veuillez patienter 15 minutes.",
+                error:
+                    ipRl.message ||
+                    emailRl.message ||
+                    "Trop de tentatives récentes. Veuillez patienter avant de réessayer.",
             };
         }
 

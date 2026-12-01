@@ -62,13 +62,16 @@ export async function requestPasswordResetAction(
     try {
         const rl = await checkRateLimit({
             scope: "auth-password-reset-request",
-            limit: 5,
+            limit: 4,
             windowSeconds: 900,
+            dailyLimit: 10,
         });
         if (!rl.allowed) {
             return {
                 data: null,
-                error: "Trop de demandes de réinitialisation récentes. Veuillez patienter 15 minutes.",
+                error:
+                    rl.message ||
+                    "Trop de demandes de réinitialisation récentes. Veuillez patienter 15 minutes.",
             };
         }
 
@@ -266,13 +269,16 @@ export async function resetPasswordWithTokenAction(
     try {
         const rl = await checkRateLimit({
             scope: "auth-password-reset-confirm",
-            limit: 10,
+            limit: 6,
             windowSeconds: 900,
+            dailyLimit: 12,
         });
         if (!rl.allowed) {
             return {
                 data: null,
-                error: "Trop de tentatives récentes. Veuillez patienter 15 minutes avant de réessayer.",
+                error:
+                    rl.message ||
+                    "Trop de tentatives récentes. Veuillez patienter 15 minutes avant de réessayer.",
             };
         }
 

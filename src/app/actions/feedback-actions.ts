@@ -92,13 +92,16 @@ export async function submitChatFeedbackAction(input: {
     try {
         const rl = await checkRateLimit({
             scope: "chat-feedback-submit",
-            limit: 8,
+            limit: 6,
             windowSeconds: 600,
+            dailyLimit: 15,
         });
         if (!rl.allowed) {
             return {
                 data: null,
-                error: "Trop d'avis envoyés récemment. Veuillez patienter quelques minutes.",
+                error:
+                    rl.message ||
+                    "Trop d'avis envoyés récemment. Veuillez patienter quelques minutes.",
             };
         }
 

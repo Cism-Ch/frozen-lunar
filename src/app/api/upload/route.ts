@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
@@ -8,13 +9,15 @@ import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
-const ALLOWED_MIME_TYPES = new Set([
-    "application/pdf",
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/webp",
-]);
+const MIME_TO_EXT: Record<string, string> = {
+    "application/pdf": "pdf",
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+};
+
+const ALLOWED_MIME_TYPES = new Set(Object.keys(MIME_TO_EXT));
 
 const ALLOWED_FOLDERS = new Set([
     "attachments",
@@ -28,27 +31,57 @@ const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 Mo (compatible plafond Vercel 4.5
 
 /**
  * Route d'upload serveur sécurisée (`POST /api/upload`) :
- * - Contourne les blocages CORS navigateur vers Tigris S3.
- * - Valide strictement le type MIME, la taille (<= 4 Mo) et le dossier cible.
- * - Exige le rôle administrateur pour le dossier `fleet-images`.
- * - N'expose jamais d'URL publique pour le dossier privé `partners-kyc`.
+ * - Rate-limiting progressif unifié (`s3-upload`) : 12/10 min, plafond 40/24h, cooldown 2m->15m->ban 24h.
+ * - Vérification précoce `Content-Length`, validation MIME + magic bytes, extension forcée par le MIME réel.
+ * - Clé S3 imprédictible (`crypto.randomUUID()`), admin requis pour `fleet-images`, aucune URL publique pour `partners-kyc`.
  */
 export async function POST(request: NextRequest) {
     try {
-        // Protection anti-abus S3 (25 téléversements / 10 min par IP)
+        // 1. Protection anti-abus S3 unifiée (cooldown progressif + plafond journalier 40 fichiers/24h)
         const rl = await checkRateLimit({
-            scope: "api-upload",
-            limit: 25,
+            scope: "s3-upload",
+            limit: 12,
             windowSeconds: 600,
+            dailyLimit: 40,
+            cooldownStepsSeconds: [120, 900],
+            dailyBanAfterStrikes: 3,
         });
         if (!rl.allowed) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: "Trop de téléversements récents. Veuillez patienter quelques minutes.",
+                    error:
+                        rl.message ||
+                        "Trop de téléversements récents. Veuillez patienter.",
+                    tier: rl.tier,
+                    retryAfterSeconds: rl.retryAfterSeconds,
                 },
-                { status: 429 }
+                {
+                    status: 429,
+                    headers: {
+                        "Retry-After": String(rl.retryAfterSeconds),
+                        "Cache-Control": "no-store",
+                    },
+                }
             );
+        }
+
+        // 2. Rejet précoce avant chargement mémoire si Content-Length dépasse 4.5 Mo (multipart overhead inclus)
+        const contentLengthHeader = request.headers.get("content-length");
+        if (contentLengthHeader) {
+            const declaredBytes = Number.parseInt(contentLengthHeader, 10);
+            if (
+                Number.isFinite(declaredBytes) &&
+                declaredBytes > MAX_UPLOAD_BYTES + 512 * 1024
+            ) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: "Requête trop volumineuse (maximum 4 Mo par fichier).",
+                    },
+                    { status: 413 }
+                );
+            }
         }
 
         const formData = await request.formData();
@@ -121,11 +154,14 @@ export async function POST(request: NextRequest) {
 
         const normalizedFolder =
             rawFolder === "quotes" ? "quotes-uploads" : rawFolder;
-        const sanitizedName = file.name
+        const safeExt = MIME_TO_EXT[mimeType] || "bin";
+        const baseName = file.name
+            .replace(/\.[^.]+$/, "")
             .replace(/\.\./g, "_")
-            .replace(/[^a-zA-Z0-9._-]/g, "_")
-            .slice(0, 120);
-        const key = `${normalizedFolder}/${Date.now()}_${sanitizedName}`;
+            .replace(/[^a-zA-Z0-9_-]/g, "_")
+            .slice(0, 60);
+        const randomId = crypto.randomUUID().slice(0, 12);
+        const key = `${normalizedFolder}/${Date.now()}_${randomId}_${baseName || "file"}.${safeExt}`;
 
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);

@@ -3,6 +3,20 @@
   "freshnessWindowDays": 14,
   "entries": [
     {
+      "key": "rel-2026-11-s50",
+      "version": "1.13.0",
+      "sprint": "Sprint 50",
+      "publishedAt": "2026-11-30T19:55:00Z",
+      "category": "security",
+      "title": "Rate-Limiting Progressif 3 Paliers (Cooldown + Ban 24h) & Durcissement S3",
+      "summary": "Protection anti-abus graduée sur tous les formulaires critiques et alignement complet de la sécurité des uploads Tigris S3.",
+      "highlights": [
+        "Moteur 3 paliers Upstash Redis : fenêtre normale -> cooldown 2 min -> cooldown 15 min -> blocage 24h au 3e strike.",
+        "Upload S3 unifié (/api/upload + presigned URLs) : plafond 4 Mo, 12/10m, 40/24h, rejet Content-Length 413, extensions forcées par MIME et clés UUID.",
+        "Double protection IP + email sur les candidatures partenaires et plafonds journaliers sur Devis, Contact, Reset mot de passe, Newsletter et Avis."
+      ]
+    },
+    {
       "key": "rel-2026-11-s49",
       "version": "1.12.0",
       "sprint": "Sprint 49",

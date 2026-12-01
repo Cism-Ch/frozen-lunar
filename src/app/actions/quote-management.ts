@@ -182,13 +182,16 @@ export async function createQuoteAction(
     try {
         const rl = await checkRateLimit({
             scope: "create-quote",
-            limit: 10,
+            limit: 6,
             windowSeconds: 600,
+            dailyLimit: 20,
         });
         if (!rl.allowed) {
             return {
                 success: false,
-                error: "Trop de demandes de devis récentes. Veuillez patienter quelques minutes.",
+                error:
+                    rl.message ||
+                    "Trop de demandes de devis récentes. Veuillez patienter quelques minutes.",
             };
         }
 

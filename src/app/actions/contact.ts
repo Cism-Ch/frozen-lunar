@@ -86,13 +86,16 @@ export async function sendContactMessageAction(
     try {
         const rl = await checkRateLimit({
             scope: "contact-form",
-            limit: 5,
+            limit: 4,
             windowSeconds: 600,
+            dailyLimit: 12,
         });
         if (!rl.allowed) {
             return {
                 data: null,
-                error: "Trop de messages envoyés récemment. Veuillez patienter quelques minutes.",
+                error:
+                    rl.message ||
+                    "Trop de messages envoyés récemment. Veuillez patienter quelques minutes.",
             };
         }
 

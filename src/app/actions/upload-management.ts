@@ -1,8 +1,8 @@
 "use server";
 
+import crypto from "crypto";
 import {
     getUploadUrl,
-    getPublicUrl,
     getPrivateDownloadUrl,
 } from "@/lib/storage";
 import { requireAdmin } from "@/lib/auth-guard";
@@ -12,15 +12,17 @@ import { ERROR_CODES } from "@/lib/error-codes";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 
-const ALLOWED_MIME_TYPES = [
-    "application/pdf",
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/webp",
-];
+const MIME_TO_EXT: Record<string, string> = {
+    "application/pdf": "pdf",
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+};
 
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 Mo
+const ALLOWED_MIME_TYPES = Object.keys(MIME_TO_EXT);
+
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4 Mo (aligné strictement sur POST /api/upload)
 
 const ALLOWED_UPLOAD_FOLDERS = [
     "attachments",
@@ -66,7 +68,7 @@ export async function getPresignedUploadUrlAction(input: unknown) {
     try {
         const validated = presignedUrlSchema.parse(input);
 
-        // Le dossier fleet-images est strictement réservé aux administrateurs
+        // Le dossier fleet-images est strictement réservé aux administrateurs et interdit les PDF
         if (validated.folder === "fleet-images") {
             try {
                 await requireAdmin();
@@ -80,34 +82,57 @@ export async function getPresignedUploadUrlAction(input: unknown) {
                     code: ERROR_CODES.INSUFFICIENT_PERMISSIONS.code,
                 };
             }
+            if (validated.fileType === "application/pdf") {
+                return {
+                    success: false,
+                    error: "Les véhicules nécessitent une image (JPG, PNG ou WEBP).",
+                    code: ERROR_CODES.INVALID_FORMAT.code,
+                };
+            }
         }
 
+        // Partage exactement le même quota progressif unifié que POST /api/upload
         const rl = await checkRateLimit({
-            scope: "presigned-upload",
-            limit: 25,
+            scope: "s3-upload",
+            limit: 12,
             windowSeconds: 600,
+            dailyLimit: 40,
+            cooldownStepsSeconds: [120, 900],
+            dailyBanAfterStrikes: 3,
         });
         if (!rl.allowed) {
             return {
                 success: false,
-                error: "Trop de requêtes de téléversement. Veuillez réessayer dans quelques minutes.",
+                error:
+                    rl.message ||
+                    "Trop de requêtes de téléversement. Veuillez patienter.",
                 code: "RATE_LIMITED",
             };
         }
 
-        // Assainir strictement le nom du fichier (aucune traversée de répertoire possible)
-        const sanitizedName = validated.fileName
+        // Assainir strictement le nom + extension forcée par le MIME + suffixe UUID imprédictible
+        const normalizedFolder =
+            validated.folder === "quotes" ? "quotes-uploads" : validated.folder;
+        const safeExt = MIME_TO_EXT[validated.fileType] || "bin";
+        const baseName = validated.fileName
+            .replace(/\.[^.]+$/, "")
             .replace(/\.\./g, "_")
-            .replace(/[^a-zA-Z0-9.-]/g, "_");
-        const uniqueKey = `${validated.folder}/${Date.now()}_${sanitizedName}`;
+            .replace(/[^a-zA-Z0-9_-]/g, "_")
+            .slice(0, 60);
+        const randomId = crypto.randomUUID().slice(0, 12);
+        const uniqueKey = `${normalizedFolder}/${Date.now()}_${randomId}_${baseName || "file"}.${safeExt}`;
 
         const uploadUrl = await getUploadUrl(
             uniqueKey,
             validated.fileType,
             300
         );
-        const isPrivateKyc = validated.folder === "partners-kyc";
-        const publicUrl = isPrivateKyc ? null : getPublicUrl(uniqueKey);
+        const isPrivateKyc = normalizedFolder === "partners-kyc";
+        const publicUrl = isPrivateKyc
+            ? null
+            : normalizedFolder === "fleet-images"
+              ? `/api/fleet-image/${uniqueKey}`
+              : `/api/attachments/${uniqueKey}`;
 
         return {
             success: true,
