@@ -1,12 +1,15 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
 import fs from "fs";
+import pg from "pg";
+
+const { Pool } = pg;
 
 /**
  * Script de diagnostic de connectivité à la base de données PostgreSQL / Supabase.
- * Détecte notamment si le projet Supabase a été mis en pause (free tier).
+ * Utilise pg.Pool directement pour rester autonome en CI sans dépendre du client TS généré.
  */
 async function checkDatabaseHealth() {
-    const dbUrl = process.env.DATABASE_URL || "";
+    const dbUrl = process.env.DATABASE_URL?.trim() || "";
 
     // Si aucune URL ou si c'est l'URL factice du runner CI par défaut
     if (!dbUrl || dbUrl.includes("dummy:dummy@localhost")) {
@@ -20,15 +23,14 @@ async function checkDatabaseHealth() {
         "⏳ Vérification de la connectivité avec PostgreSQL / Supabase..."
     );
 
-    const prisma = new PrismaClient({
-        datasources: {
-            db: { url: dbUrl },
-        },
+    const pool = new Pool({
+        connectionString: dbUrl,
+        max: 1,
+        connectionTimeoutMillis: 7000,
     });
 
     try {
-        // Timeout de sécurité de 7 secondes
-        const checkQuery = prisma.$queryRawUnsafe("SELECT 1 as health_check;");
+        const checkQuery = pool.query("SELECT 1 as health_check;");
         const timeoutPromise = new Promise((_, reject) =>
             setTimeout(
                 () =>
@@ -46,7 +48,7 @@ async function checkDatabaseHealth() {
         );
         process.exit(0);
     } catch (err) {
-        const errorMsg = String(err?.message || err);
+        const errorMsg = String(err instanceof Error ? err.message : err);
         console.error("\n❌ ÉCHEC DE LA CONNEXION À LA BASE DE DONNÉES\n");
 
         let summaryAlert = "";
@@ -112,7 +114,7 @@ ${errorMsg}
 
         process.exit(1);
     } finally {
-        await prisma.$disconnect().catch(() => {});
+        await pool.end().catch(() => {});
     }
 }
 

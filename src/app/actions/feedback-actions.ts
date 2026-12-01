@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { FeedbackLabel, FeedbackStatus } from "@prisma/client";
+import { FeedbackLabel, FeedbackStatus } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { checkRateLimit } from "@/lib/rate-limit";

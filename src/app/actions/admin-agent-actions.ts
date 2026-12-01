@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { PartnerApplicationStatus, QuoteStatus } from "@prisma/client";
+import { PartnerApplicationStatus, QuoteStatus } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getGeminiApiKey, getGeminiModel } from "@/lib/gemini";

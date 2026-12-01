@@ -6,7 +6,7 @@ import {
     PartnerApplication,
     PartnerApplicationStatus,
     Prisma,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { requireAdmin } from "@/lib/auth-guard";

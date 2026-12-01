@@ -3,7 +3,7 @@
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
-import { QuoteStatus, ContactStatus } from "@prisma/client";
+import { QuoteStatus, ContactStatus } from "@/generated/prisma/client";
 import { logger } from "@/lib/logger";
 
 const searchQuerySchema = z

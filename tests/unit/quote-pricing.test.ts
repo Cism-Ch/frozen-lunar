@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { QuoteSource, QuoteStatus } from "@prisma/client";
+import { QuoteSource, QuoteStatus } from "@/generated/prisma/client";
 
 const {
     mockRequireAdmin,

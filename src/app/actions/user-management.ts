@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { createUserSchemaSimple } from "@/lib/validation";
 import { handleError } from "@/lib/error-handler";
 import { ERROR_CODES } from "@/lib/error-codes";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import {
     parseProfileStorage,
     serializeProfileStorage,

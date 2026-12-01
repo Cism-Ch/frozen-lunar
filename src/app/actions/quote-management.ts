@@ -9,7 +9,7 @@ import {
     Prisma,
     Quote,
     QuoteHistory,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 import { handleError } from "@/lib/error-handler";
 import { emailQueue, pdfQueue } from "@/lib/qstash";
 import { getOptionalUser, requireAdmin } from "@/lib/auth-guard";

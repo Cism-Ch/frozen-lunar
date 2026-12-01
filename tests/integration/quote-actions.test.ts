@@ -5,7 +5,7 @@ import {
 } from "@/app/actions/quote-management";
 import prisma from "@/lib/prisma";
 import { emailQueue, pdfQueue } from "@/lib/qstash";
-import type { Quote, QuoteHistory } from "@prisma/client";
+import type { Quote, QuoteHistory } from "@/generated/prisma/client";
 
 // Mock next/cache revalidatePath
 vi.mock("next/cache", () => ({

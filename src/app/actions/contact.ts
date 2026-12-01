@@ -5,7 +5,7 @@ import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
-import type { ContactMessage } from "@prisma/client";
+import type { ContactMessage } from "@/generated/prisma/client";
 import {
     contactFormSchema,
     type ContactStatus,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { NewsletterStatus } from "@prisma/client";
+import { NewsletterStatus } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { COMPANY_CONFIG } from "@/lib/company-config";
 import { logger } from "@/lib/logger";

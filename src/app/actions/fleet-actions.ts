@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { Prisma, Vehicle, VehicleCategory } from "@prisma/client";
+import { Prisma, Vehicle, VehicleCategory } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { hasValidUpstashRedisRestConfig, redis } from "@/lib/redis";

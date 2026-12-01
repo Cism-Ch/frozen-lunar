@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { SupportSenderRole, SupportThreadStatus } from "@prisma/client";
+import { SupportSenderRole, SupportThreadStatus } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import {
     requireAdmin,

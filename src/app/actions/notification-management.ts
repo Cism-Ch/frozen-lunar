@@ -10,7 +10,7 @@ import {
     PartnerApplicationStatus,
     SupportThreadStatus,
     FeedbackStatus,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 import { logger } from "@/lib/logger";
 import {
     getChangelogReadKey,

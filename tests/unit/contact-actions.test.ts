@@ -4,7 +4,7 @@ import { sendContactMessageAction } from "@/app/actions/contact";
 import prisma from "@/lib/prisma";
 
 // Importation des types générés Prisma
-import type { ContactMessage } from "@prisma/client";
+import type { ContactMessage } from "@/generated/prisma/client";
 
 // Mock de Prisma Client
 vi.mock("@/lib/prisma", () => ({

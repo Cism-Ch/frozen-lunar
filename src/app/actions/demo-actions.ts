@@ -5,7 +5,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { handleError } from "@/lib/error-handler";
 import demoQuotes from "../../../prisma/demo-data.json";
-import { QuoteStatus, QuoteSource } from "@prisma/client";
+import { QuoteStatus, QuoteSource } from "@/generated/prisma/client";
 import { logger } from "@/lib/logger";
 import { generateTrackingCode } from "@/lib/tracking-code";
 

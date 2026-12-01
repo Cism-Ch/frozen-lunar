@@ -6,7 +6,7 @@ import {
     markAllNotificationsAsReadAction,
 } from "@/app/actions/notification-management";
 import prisma from "@/lib/prisma";
-import { QuoteStatus, ContactStatus } from "@prisma/client";
+import { QuoteStatus, ContactStatus } from "@/generated/prisma/client";
 
 // Mock auth-guard
 vi.mock("@/lib/auth-guard", () => ({

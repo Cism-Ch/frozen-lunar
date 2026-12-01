@@ -11,8 +11,8 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | [>] IN PROGRESS         |  |  [?] ROADMAP            |  |       [X] ARCHIVES      |
 +-------------------------+  +-------------------------+  +-------------------------+
-|                         |  |                         |  | [x] SP 01..38 (Archived)|
-|                         |  |                         |  | [x] TASK-KYC-03..04     |
+|                         |  |                         |  | [x] SP 01..39 (Archived)|
+|                         |  |                         |  | [x] TASK-DB-07..09      |
 |                         |  |                         |  | [x] TASK-SEC-07..17     |
 |                         |  |                         |  | [x] TASK-PERF-03..04    |
 |                         |  |                         |  | [x] TASK-SUP-03..04     |
@@ -28,6 +28,22 @@
 |                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 54: Zero-Regression Prisma 7.10.1 Migration (`@prisma/adapter-pg`)
+
+- [x] **`TASK-DB-07` - Upgrade to Prisma 7.10.1, `prisma.config.ts`, `@prisma/adapter-pg` Singleton & Hygiene**
+  - **Target files:** `package.json`, `pnpm-lock.yaml`, `prisma.config.ts`, `prisma/schema.prisma`, `src/lib/prisma.ts`, `next.config.ts`, `tsconfig.json`, `vitest.config.ts`, `eslint.config.mjs`, `.prettierignore`, `.gitignore`
+  - **Criteria:** [x] Upgraded to `prisma@7.10.1` + `@prisma/adapter-pg@7.10.1` + `pg`, generated into `../generated/prisma`, ignored generated dir in ESLint/Prettier/Git, added `serverExternalPackages`, patched transitive `cross-spawn`/`fast-uri` CVEs.
+
+- [x] **`TASK-DB-08` - Unify All 30 `@prisma/client` Imports, Admin Scripts & GitHub CI**
+  - **Target files:** `scripts/check-db-health.mjs`, `scripts/reset-admin-password.ts`, `scripts/test-admin-login.ts`, `.github/workflows/ci.yml`, `tests/setup.ts`, `src/**`, `tests/**`
+  - **Criteria:** [x] Routed all 30 imports to `@/generated/prisma/client` (and `@/generated/prisma/browser` for `"use client"` components), refactored `check-db-health.mjs` on `pg.Pool`, masked password output in `test-admin-login.ts`, bumped CI to Node 22.
+
+- [x] **`TASK-DB-09` - Live Supabase Validation, Better-Auth Check, Full Test Suite & 0 CVE Gate**
+  - **Target files:** `docs/TASKS.md`, `src/data/changelog.json`
+  - **Criteria:** [x] Passed live Supabase `check:db` & `PrismaPg` query, `error-handler`/`security-hardening`/`quote-actions` Vitest suites, `pnpm next build` (`37/37`), `pnpm audit --prod --audit-level=high` (`0` CVEs), `run_fullstack_eval.py --quick` (`100/100 PASS`), and `--sprint-gate`.
 
 ---
 

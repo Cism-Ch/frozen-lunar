@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { QuoteStatus } from "@prisma/client";
+import type { QuoteStatus } from "@/generated/prisma/browser";
 
 /**
  * Statuts possibles pour un message de contact

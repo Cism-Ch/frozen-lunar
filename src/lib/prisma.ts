@@ -1,11 +1,14 @@
-import { PrismaClient } from "@prisma/client";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
 
 /**
  * Vérifie que la variable d'environnement DATABASE_URL est configurée
  * Cette vérification permet d'éviter des erreurs cryptiques au runtime
  */
-function validateDatabaseConfig(): void {
-    if (!process.env.DATABASE_URL) {
+function validateDatabaseConfig(): string {
+    const url = process.env.DATABASE_URL?.trim();
+    if (!url) {
         throw new Error(
             "❌ DATABASE_URL n'est pas configurée.\n" +
                 "Veuillez créer un fichier .env à la racine du projet avec:\n" +
@@ -13,18 +16,27 @@ function validateDatabaseConfig(): void {
                 "Voir .env.example pour plus de détails."
         );
     }
+    return url;
 }
 
 /**
- * Crée une instance singleton du client Prisma
- * Le singleton évite les problèmes de connexions multiples en développement
+ * Crée une instance singleton du client Prisma 7 via l'adaptateur PostgreSQL (@prisma/adapter-pg).
+ * Le pool pg est dimensionné pour les environnements serverless (Vercel + Supabase Transaction Pooler).
  */
 const prismaClientSingleton = () => {
-    // Valider la configuration avant de créer le client
-    validateDatabaseConfig();
+    const connectionString = validateDatabaseConfig();
+
+    const pool = new Pool({
+        connectionString,
+        max: process.env.NODE_ENV === "production" ? 10 : 5,
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 10_000,
+    });
+
+    const adapter = new PrismaPg(pool);
 
     return new PrismaClient({
-        // Log des requêtes en développement pour faciliter le débogage
+        adapter,
         log:
             process.env.NODE_ENV === "development"
                 ? ["error", "warn"]

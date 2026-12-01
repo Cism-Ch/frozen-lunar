@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { FeedbackLabel, FeedbackStatus } from "@prisma/client";
+import { FeedbackLabel, FeedbackStatus } from "@/generated/prisma/client";
 
 const {
     mockCheckRateLimit,

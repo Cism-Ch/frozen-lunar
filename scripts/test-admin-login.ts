@@ -1,10 +1,17 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { verifyPassword } from "better-auth/crypto";
-import dotenv from "dotenv";
+import { PrismaClient } from "../generated/prisma/client";
 
-dotenv.config();
+const connectionString = process.env.DATABASE_URL?.trim();
+if (!connectionString) {
+    console.error("❌ DATABASE_URL manquante dans l'environnement.");
+    process.exit(1);
+}
 
-const prisma = new PrismaClient();
+const pool = new Pool({ connectionString, max: 2 });
+const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 async function testAdminLogin() {
     const email =
@@ -24,7 +31,6 @@ async function testAdminLogin() {
     console.log(`🔑 Mot de passe    : ${password.substring(0, 3)}••••••••••••`);
 
     try {
-        // 1. Vérification de l'utilisateur en base
         console.log(
             "\n1️⃣ Recherche de l'utilisateur dans la base de données..."
         );
@@ -61,7 +67,6 @@ async function testAdminLogin() {
             "✅ Contrôle de rôle validé : l'utilisateur a bien les privilèges 'admin'."
         );
 
-        // 2. Vérification du compte credential & mot de passe haché
         console.log(
             "\n2️⃣ Vérification du compte d'authentification (Account)..."
         );
@@ -69,16 +74,9 @@ async function testAdminLogin() {
             (a) => a.providerId === "credential"
         );
 
-        if (!account) {
+        if (!account || !account.password) {
             console.error(
-                "❌ Aucun compte avec providerId='credential' trouvé !"
-            );
-            process.exit(1);
-        }
-
-        if (!account.password) {
-            console.error(
-                "❌ Aucun mot de passe haché trouvé pour ce compte !"
+                "❌ Aucun compte 'credential' avec mot de passe haché trouvé !"
             );
             process.exit(1);
         }
@@ -87,11 +85,10 @@ async function testAdminLogin() {
         console.log(`   - Provider : ${account.providerId}`);
         console.log(`   - Hash DB  : ${account.password.substring(0, 15)}...`);
 
-        // 3. Test de vérification cryptographique (algorithme Better-Auth scrypt)
         console.log("\n3️⃣ Test cryptographique du mot de passe...");
         const isMatch = await verifyPassword({
             hash: account.password,
-            password: password,
+            password,
         });
 
         if (!isMatch) {
@@ -105,7 +102,6 @@ async function testAdminLogin() {
             "✅ Succès cryptographique : Le mot de passe est parfaitement valide !"
         );
 
-        // 4. Test avec un faux mot de passe pour vérifier que la sécurité rejette les intrus
         console.log("\n4️⃣ Test de sécurité négatif (faux mot de passe)...");
         const isWrongRejected = !(await verifyPassword({
             hash: account.password,
@@ -123,7 +119,6 @@ async function testAdminLogin() {
             process.exit(1);
         }
 
-        // 5. Test de simulation de création de session Better-Auth
         console.log("\n5️⃣ État des sessions de l'administrateur...");
         const activeSessions = await prisma.session.count({
             where: {
@@ -143,16 +138,16 @@ async function testAdminLogin() {
         console.log(
             "L'administrateur peut se connecter sur http://localhost:3000/admin/login"
         );
-        console.log("avec :");
         console.log(`Identifiant : ${email}`);
-        console.log(`Mot de passe : ${password}`);
+        console.log("Mot de passe : [masqué pour sécurité]");
         console.log("======================================================\n");
     } catch (error) {
         console.error("❌ Erreur inattendue lors du test :", error);
         process.exit(1);
     } finally {
         await prisma.$disconnect();
+        await pool.end();
     }
 }
 
-testAdminLogin();
+void testAdminLogin();

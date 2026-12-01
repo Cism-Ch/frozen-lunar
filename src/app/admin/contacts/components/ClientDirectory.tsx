@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import type { ClientDirectoryItem } from "@/types/contact";
-import { QuoteStatus } from "@prisma/client";
+import { QuoteStatus } from "@/generated/prisma/browser";
 import {
     Card,
     CardContent,

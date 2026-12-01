@@ -63,6 +63,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
     poweredByHeader: false,
+    serverExternalPackages: ["pg", "@prisma/adapter-pg"],
     images: {
         formats: ["image/avif", "image/webp"],
     },

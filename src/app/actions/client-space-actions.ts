@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { Prisma, QuoteStatus, QuoteSource } from "@prisma/client";
+import { Prisma, QuoteStatus, QuoteSource } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import {
     requireAuth,

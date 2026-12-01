@@ -21,10 +21,10 @@ jobs:
             - name: 📥 Checkout repository
               uses: actions/checkout@v4
 
-            - name: 🟢 Setup Node.js 20
+            - name: 🟢 Setup Node.js 22
               uses: actions/setup-node@v4
               with:
-                  node-version: 20
+                  node-version: 22
 
             - name: 📦 Install pnpm
               run: npm install -g pnpm@9
@@ -52,7 +52,7 @@ jobs:
             - name: 🩺 Check Database Health
               env:
                   DATABASE_URL: ${{ secrets.DATABASE_URL || env.DATABASE_URL }}
-              run: node scripts/check-db-health.mjs
+              run: pnpm run check:db
 
             - name: ✨ Check Code Formatting (Prettier)
               run: pnpm format:check

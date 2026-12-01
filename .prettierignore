@@ -4,4 +4,5 @@ public/
 docs/old/
 .agents/
 dist/
+generated/
 pnpm-lock.yaml
