@@ -11,8 +11,9 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | [>] IN PROGRESS         |  |  [?] ROADMAP            |  |       [X] ARCHIVES      |
 +-------------------------+  +-------------------------+  +-------------------------+
-|                         |  |                         |  | [x] SP 01..39 (Archived)|
+|                         |  |                         |  | [x] SP 01..40 (Archived)|
 |                         |  |                         |  | [x] TASK-DB-07..09      |
+|                         |  |                         |  | [x] TASK-QA-05          |
 |                         |  |                         |  | [x] TASK-SEC-07..17     |
 |                         |  |                         |  | [x] TASK-PERF-03..04    |
 |                         |  |                         |  | [x] TASK-SUP-03..04     |
@@ -28,6 +29,14 @@
 |                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 55: Full CI Test Suite Green Alignment
+
+- [x] **`TASK-QA-05` - Realign 5 Legacy Unit Tests With Sprints 42–48 Production Behavior**
+  - **Target files:** `tests/unit/openrouter.test.ts`, `tests/unit/health-check.test.ts`, `tests/unit/admin-search-notifications.test.ts`, `tests/unit/support-agent-compliance.test.ts`, `tests/unit/support-chat-tracking.test.ts`
+  - **Criteria:** [x] Realigned all 5 legacy unit test mocks/assertions with current production invariants; achieved **40/40 test files, 177/177 tests PASS** and `run_fullstack_eval.py --quick` (`100/100 PASS`).
 
 ---
 
@@ -223,16 +232,4 @@
 
 ---
 
-## Completed Sprint 40: Query Boundedness, Nested Payload Reduction & AVIF/WebP Optimization
-
-- [x] **`TASK-PERF-03` - Bound All Admin/Client `findMany` Queries & Nested `history` Payloads**
-  - **Target files:** `src/app/actions/quote-management.ts`, `src/app/actions/contact.ts`, `src/app/actions/partner-actions.ts`, `src/app/admin/users/page.tsx`, `src/app/actions/client-space-actions.ts`
-  - **Criteria:** [x] Added explicit `take` caps across `getQuotesAction` (`take: 250`, nested `history: { take: 6 }`), `getContactMessagesAction` (`250`), `getClientsDirectoryAction` (`500` + DB-side search filter), `getAdminPartnerApplicationsAction` (`200`), `AdminUsersPage` (`300`), and `getClientDashboardAction` (`100`).
-
-- [x] **`TASK-PERF-04` - Enable AVIF/WebP Next.js Image Optimization & Full Verification**
-  - **Target files:** `next.config.ts`
-  - **Criteria:** [x] Configured `images: { formats: ["image/avif", "image/webp"] }`; passed full `vitest` (`28/28` files, `145/145` tests), `pnpm next build` (`36/36` routes), and `python evals/run_fullstack_eval.py --quick` (`100/100` PASS).
-
----
-
-> Sprints 32–38 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).
+> Sprints 32–40 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).

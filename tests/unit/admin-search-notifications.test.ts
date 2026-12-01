@@ -32,6 +32,11 @@ vi.mock("@/lib/prisma", () => ({
             updateMany: vi.fn(),
             update: vi.fn(),
         },
+        systemSettings: {
+            findUnique: vi.fn().mockResolvedValue({
+                notifySystemUpdates: false,
+            }),
+        },
     },
 }));
 
@@ -149,11 +154,13 @@ describe("Admin Search & Live Notifications Server Actions", () => {
                 },
             ];
 
-            vi.mocked(prisma.quote.findMany).mockResolvedValue(
-                mockQuotes as unknown as Awaited<
-                    ReturnType<typeof prisma.quote.findMany>
-                >
-            );
+            vi.mocked(prisma.quote.findMany)
+                .mockResolvedValueOnce(
+                    mockQuotes as unknown as Awaited<
+                        ReturnType<typeof prisma.quote.findMany>
+                    >
+                )
+                .mockResolvedValueOnce([]);
             vi.mocked(prisma.contactMessage.findMany).mockResolvedValue(
                 mockMessages as unknown as Awaited<
                     ReturnType<typeof prisma.contactMessage.findMany>

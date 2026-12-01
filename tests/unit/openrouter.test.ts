@@ -39,9 +39,9 @@ describe("OpenRouter & Gemini 2.5 Flash AI Resilience", () => {
         process.env.OPENROUTER_API_KEY = originalOpenRouterKey;
     });
 
-    it("utilise gemini-2.5-flash et NVIDIA Nemotron par défaut", () => {
+    it("utilise le modèle Gemini par défaut et NVIDIA Nemotron", () => {
         expect(getGeminiModel()).toBe(DEFAULT_GEMINI_MODEL);
-        expect(getGeminiModel()).toBe("gemini-2.5-flash");
+        expect(getGeminiModel()).toBe("gemini-flash-latest");
         expect(getOpenRouterModel()).toBe(DEFAULT_OPENROUTER_MODEL);
     });
 

@@ -49,13 +49,14 @@ describe("Support Chat Tracking & Emojis Sanity", () => {
         expect(response.options).toBeDefined();
     });
 
-    it("should recognize an HBC reference like 'HBC-98765' and confirm order status", async () => {
+    it("should recognize an HBC reference like 'HBC-98765' and require identity verification (anti-hallucination)", async () => {
         const response = await generateMockResponse(
             "Voici mon numéro HBC-98765"
         );
         expect(response.category).toBe("transport");
         expect(response.message).toContain("HBC-98765");
-        expect(response.message).toContain("Statut estimé");
+        expect(response.message).not.toContain("Statut estimé");
+        expect(response.message.toLowerCase()).toContain("email");
     });
 
     it("should not contain raw emojis in quick replies labels", () => {

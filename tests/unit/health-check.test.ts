@@ -1,17 +1,28 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const { sendMock } = vi.hoisted(() => ({
-    sendMock: vi.fn().mockResolvedValue({ data: { id: "alert-1" }, error: null }),
+    sendMock: vi
+        .fn()
+        .mockResolvedValue({ data: { id: "alert-1" }, error: null }),
 }));
 
 vi.mock("@/lib/email", () => ({
     EMAIL_SENDER: "noreply@hbclogistique.ci",
     isResendConfigured: () => true,
+    isGmailFallbackConfigured: () => false,
     isAnyEmailProviderConfigured: () => true,
     sendTransactionalEmail: sendMock,
     resend: {
         emails: {
             send: sendMock,
+        },
+    },
+}));
+
+vi.mock("@/lib/prisma", () => ({
+    default: {
+        systemSettings: {
+            findUnique: vi.fn().mockResolvedValue(null),
         },
     },
 }));
@@ -37,9 +48,7 @@ import {
     type ServiceHealthItem,
 } from "@/lib/health-check";
 
-function makeService(
-    overrides: Partial<ServiceHealthItem>
-): ServiceHealthItem {
+function makeService(overrides: Partial<ServiceHealthItem>): ServiceHealthItem {
     return {
         id: "supabase-postgres",
         name: "Supabase PostgreSQL",
@@ -89,7 +98,11 @@ describe("Health Check & Uptime Monitoring", () => {
 
     it("marks overallStatus as degraded when a non-critical service is in outage", () => {
         const report = buildHealthReport([
-            makeService({ id: "supabase-postgres", critical: true, status: "operational" }),
+            makeService({
+                id: "supabase-postgres",
+                critical: true,
+                status: "operational",
+            }),
             makeService({
                 id: "gemini-ai",
                 name: "Google Gemini 2.5",

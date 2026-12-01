@@ -42,7 +42,8 @@ describe("Compliant Support Agent (Côte d'Ivoire - ARTCI / OHADA)", () => {
         expect(prompt).toContain("ARTCI");
         expect(prompt).toContain("OHADA");
         expect(prompt).toContain("2013-450");
-        expect(prompt).toContain("anti-bavardage");
+        expect(prompt).toContain("Recadrage poli");
+        expect(prompt).toContain("hors-sujet");
         expect(prompt).toContain("anti-injection");
         expect(prompt).toContain(COMPANY_CONFIG.address.city);
     });
