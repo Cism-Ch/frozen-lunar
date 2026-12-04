@@ -13,7 +13,6 @@ import {
     Truck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -24,6 +23,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OrderChat } from "@/components/features/client/OrderChat";
+import { QuoteStatusBadge } from "@/components/features/admin/QuoteStatusBadge";
 import { getClientQuoteDetailAction } from "@/app/actions/client-space-actions";
 import { safeFormatDate } from "@/lib/date-utils";
 
@@ -160,9 +160,7 @@ export default function ClientQuoteDetailPage() {
                                     <Truck className="text-primary h-5 w-5" />
                                     {quote.itemType}
                                 </CardTitle>
-                                <Badge variant="outline">
-                                    {quote.statusLabel}
-                                </Badge>
+                                <QuoteStatusBadge status={quote.status} />
                             </div>
                             <CardDescription>
                                 Montant estimé / validé :{" "}

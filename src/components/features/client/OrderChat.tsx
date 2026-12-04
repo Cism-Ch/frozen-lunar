@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
     Bot,
     Hand,
+    Headset,
     Loader2,
     MessageSquare,
     RefreshCw,
     Send,
     ShieldCheck,
+    Sparkles,
     User,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -39,6 +41,21 @@ interface OrderChatProps {
     viewerRole: "client" | "admin";
 }
 
+const ADMIN_QUICK_REPLIES = [
+    {
+        label: "Dossier pris en charge",
+        text: "Bonjour, votre dossier est bien pris en charge par notre équipe d'exploitation à Abidjan. Nous revenons vers vous très rapidement.",
+    },
+    {
+        label: "Tarif mis à jour",
+        text: "Bonjour, nous venons de mettre à jour le montant de votre devis. Vous pouvez consulter le détail actualisé dans votre espace client.",
+    },
+    {
+        label: "Besoin de précisions",
+        text: "Bonjour, pour finaliser votre tarification, pourriez-vous nous préciser le poids estimé ainsi que les horaires d'accès sur site ?",
+    },
+] as const;
+
 function formatMessageTime(iso: string): string {
     try {
         return new Intl.DateTimeFormat("fr-FR", {
@@ -51,6 +68,7 @@ function formatMessageTime(iso: string): string {
 }
 
 export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
+    const isAdminView = viewerRole === "admin";
     const [thread, setThread] = useState<SupportThreadDTO | null>(null);
     const [loading, setLoading] = useState(true);
     const [input, setInput] = useState("");
@@ -151,10 +169,9 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
         };
     }, [thread?.id, scrollToBottom]);
 
-    const handleSend = async (e: React.FormEvent) => {
-        e.preventDefault();
-        const text = input.trim();
-        if (!text || !thread) return;
+    const sendMessageText = async (rawText: string) => {
+        const text = rawText.trim();
+        if (!text || !thread || sending) return;
 
         setInput("");
         setSending(true);
@@ -163,8 +180,8 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
         const optimisticMsg: SupportMessageDTO = {
             id: `optimistic-${Date.now()}`,
             threadId: thread.id,
-            senderRole: viewerRole === "admin" ? "ADMIN" : "CLIENT",
-            senderName: viewerRole === "admin" ? "Validateur HBC" : "Vous",
+            senderRole: isAdminView ? "ADMIN" : "CLIENT",
+            senderName: isAdminView ? "Conseiller HBC" : "Vous",
             content: text,
             createdAt: new Date().toISOString(),
         };
@@ -180,6 +197,7 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
             const res = await sendThreadMessageAction({
                 quoteId,
                 content: text,
+                asRole: viewerRole,
             });
             if (res.error || !res.data) {
                 toast.error(res.error || "Impossible d'envoyer le message.");
@@ -191,6 +209,11 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
         } finally {
             setSending(false);
         }
+    };
+
+    const handleSend = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await sendMessageText(input);
     };
 
     const handleToggleTakeover = async () => {
@@ -215,8 +238,8 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
             setThread(res.data);
             toast.success(
                 nextMode === "HUMAN_TAKEOVER"
-                    ? "Vous avez pris la main (Assistant IA en pause)"
-                    : "Assistant IA réactivé sur ce dossier"
+                    ? "Vous avez pris la main (Assistant HBC en pause)"
+                    : "Assistant HBC réactivé sur ce dossier"
             );
             setTimeout(scrollToBottom, 50);
         } finally {
@@ -231,42 +254,93 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
     const isHumanTakeover = thread?.status === "HUMAN_TAKEOVER";
 
     return (
-        <Card className="flex flex-col overflow-hidden">
-            <CardHeader className="bg-muted/30 border-b pb-3">
+        <Card
+            className={
+                isAdminView
+                    ? "border-primary/30 flex flex-col overflow-hidden border-2 shadow-sm"
+                    : "flex flex-col overflow-hidden shadow-sm"
+            }
+        >
+            {/* En-tête clairement différencié : Console Opérateur Admin vs Messagerie Client */}
+            <CardHeader
+                className={
+                    isAdminView
+                        ? "border-b bg-slate-900/5 pb-3 dark:bg-slate-800/40"
+                        : "bg-muted/30 border-b pb-3"
+                }
+            >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
+                    <div className="space-y-0.5">
                         <CardTitle className="flex items-center gap-2 text-base">
-                            <MessageSquare className="text-primary h-4 w-4" />
-                            Chat Suivi Dossier (IA &amp; Validateur Humain)
+                            {isAdminView ? (
+                                <>
+                                    <ShieldCheck className="text-primary h-4 w-4 shrink-0" />
+                                    <span>Console Opérateur — Chat Client</span>
+                                </>
+                            ) : (
+                                <>
+                                    <MessageSquare className="text-primary h-4 w-4 shrink-0" />
+                                    <span>Messagerie de votre dossier</span>
+                                </>
+                            )}
                         </CardTitle>
-                        <CardDescription className="mt-0.5 text-xs">
-                            {isHumanTakeover
-                                ? "Un validateur humain HBC a pris le relais — l'IA est en pause."
-                                : "L'assistant IA répond instantanément sous supervision d'un validateur humain."}
+                        <CardDescription className="text-xs">
+                            {isAdminView
+                                ? isHumanTakeover
+                                    ? `Prise en main opérateur active${thread?.assignedTo ? ` (${thread.assignedTo})` : ""} — l'Assistant IA est en pause.`
+                                    : "L'Assistant IA répond automatiquement au client. Envoyez un message ou prenez la main pour intervenir."
+                                : isHumanTakeover
+                                  ? "Un conseiller HBC Logistique suit votre dossier en direct."
+                                  : "Notre Assistant HBC vous répond 24/7. Demandez un conseiller humain à tout moment."}
                         </CardDescription>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge
-                            variant="outline"
-                            className={
-                                isHumanTakeover
-                                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                                    : "border-primary/40 bg-primary/10 text-primary"
-                            }
-                        >
-                            {isHumanTakeover ? (
-                                <span className="inline-flex items-center gap-1">
-                                    <ShieldCheck className="h-3 w-3" />
-                                    Validateur Humain Actif
-                                </span>
-                            ) : (
-                                <span className="inline-flex items-center gap-1">
-                                    <Bot className="h-3 w-3" />
-                                    IA + Supervision
-                                </span>
-                            )}
-                        </Badge>
+                        {isAdminView ? (
+                            <Badge
+                                variant="outline"
+                                size="sm"
+                                className={
+                                    isHumanTakeover
+                                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                        : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                                }
+                            >
+                                {isHumanTakeover ? (
+                                    <span className="inline-flex items-center gap-1">
+                                        <Headset className="h-3 w-3" />
+                                        Opérateur actif
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1">
+                                        <Bot className="h-3 w-3" />
+                                        Mode IA actif
+                                    </span>
+                                )}
+                            </Badge>
+                        ) : (
+                            <Badge
+                                variant="outline"
+                                size="sm"
+                                className={
+                                    isHumanTakeover
+                                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                        : "border-primary/40 bg-primary/10 text-primary"
+                                }
+                            >
+                                {isHumanTakeover ? (
+                                    <span className="inline-flex items-center gap-1">
+                                        <Headset className="h-3 w-3" />
+                                        Conseiller en ligne
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1">
+                                        <Sparkles className="h-3 w-3" />
+                                        Assistant HBC 24/7
+                                    </span>
+                                )}
+                            </Badge>
+                        )}
 
                         <Button
                             type="button"
@@ -281,7 +355,8 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
                     </div>
                 </div>
 
-                {viewerRole === "admin" && (
+                {/* Contrôles spécifiques à chaque rôle */}
+                {isAdminView ? (
                     <div className="pt-2">
                         <Button
                             type="button"
@@ -301,27 +376,57 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
                                 : "Prendre la main (Mettre l'IA en pause)"}
                         </Button>
                     </div>
+                ) : (
+                    !isHumanTakeover && (
+                        <div className="pt-2">
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={sending}
+                                onClick={() =>
+                                    void sendMessageText(
+                                        "Bonjour, je souhaite parler à un conseiller humain pour mon dossier."
+                                    )
+                                }
+                                className="min-h-[38px] w-full gap-1.5 text-xs"
+                            >
+                                <Headset className="text-primary h-3.5 w-3.5" />
+                                Parler à un conseiller humain
+                            </Button>
+                        </div>
+                    )
                 )}
             </CardHeader>
 
             <CardContent className="p-0">
                 <div
                     ref={scrollRef}
-                    className="max-h-[360px] min-h-[260px] space-y-3 overflow-y-auto p-4"
+                    className="max-h-[380px] min-h-[260px] space-y-3 overflow-y-auto p-4"
                 >
                     {thread?.messages.map((msg) => {
                         const isOwn =
-                            (viewerRole === "client" &&
-                                msg.senderRole === "CLIENT") ||
-                            (viewerRole === "admin" &&
-                                msg.senderRole === "ADMIN");
+                            (!isAdminView && msg.senderRole === "CLIENT") ||
+                            (isAdminView && msg.senderRole === "ADMIN");
 
                         const RoleIcon =
                             msg.senderRole === "AI"
                                 ? Bot
                                 : msg.senderRole === "ADMIN"
-                                  ? ShieldCheck
+                                  ? Headset
                                   : User;
+
+                        // Libellé propre côté client (sans jargon interne)
+                        const displaySenderName = isOwn
+                            ? "Vous"
+                            : !isAdminView && msg.senderRole === "AI"
+                              ? "Assistant HBC"
+                              : !isAdminView && msg.senderRole === "ADMIN"
+                                ? msg.senderName.replace(
+                                      /\s*\(Validation\)\s*$/i,
+                                      ""
+                                  )
+                                : msg.senderName;
 
                         return (
                             <div
@@ -333,7 +438,7 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
                                 <div className="text-muted-foreground mb-1 flex items-center gap-1.5 px-1 text-[11px]">
                                     <RoleIcon className="h-3 w-3" />
                                     <span className="font-medium">
-                                        {msg.senderName}
+                                        {displaySenderName}
                                     </span>
                                     <span>•</span>
                                     <span>
@@ -357,15 +462,34 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
                 </div>
             </CardContent>
 
-            <CardFooter className="border-t p-3">
+            <CardFooter className="flex-col items-stretch gap-2.5 border-t p-3">
+                {/* Modèles de réponses rapides réservés à la console opérateur Admin */}
+                {isAdminView && (
+                    <div className="flex flex-wrap gap-1.5">
+                        {ADMIN_QUICK_REPLIES.map((tpl) => (
+                            <Button
+                                key={tpl.label}
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                disabled={sending}
+                                onClick={() => setInput(tpl.text)}
+                                className="h-7 px-2.5 text-[11px]"
+                            >
+                                {tpl.label}
+                            </Button>
+                        ))}
+                    </div>
+                )}
+
                 <form onSubmit={handleSend} className="flex w-full gap-2">
                     <Input
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder={
-                            viewerRole === "admin"
-                                ? "Répondre au client en tant que validateur..."
-                                : "Écrire à l'IA ou demander un validateur humain..."
+                            isAdminView
+                                ? "Répondre au client en tant que conseiller HBC..."
+                                : "Écrivez votre message à l'équipe HBC..."
                         }
                         disabled={sending}
                         className="min-h-[44px] flex-1 text-xs"
@@ -385,27 +509,29 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
                 </form>
             </CardFooter>
 
-            <ConfirmDialog
-                open={confirmToggleOpen}
-                onOpenChange={setConfirmToggleOpen}
-                title={
-                    isHumanTakeover
-                        ? "Rendre la main à l'Assistant IA ?"
-                        : "Prendre la main sur cette discussion ?"
-                }
-                description={
-                    isHumanTakeover
-                        ? "L'Assistant IA HBC recommencera à répondre automatiquement aux prochains messages du client."
-                        : "L'Assistant IA sera mis en pause et le client sera informé qu'un validateur humain prend le relais."
-                }
-                confirmLabel={
-                    isHumanTakeover ? "Réactiver l'IA" : "Prendre la main"
-                }
-                onConfirm={() => {
-                    setConfirmToggleOpen(false);
-                    void handleToggleTakeover();
-                }}
-            />
+            {isAdminView && (
+                <ConfirmDialog
+                    open={confirmToggleOpen}
+                    onOpenChange={setConfirmToggleOpen}
+                    title={
+                        isHumanTakeover
+                            ? "Rendre la main à l'Assistant IA ?"
+                            : "Prendre la main sur cette discussion ?"
+                    }
+                    description={
+                        isHumanTakeover
+                            ? "L'Assistant HBC recommencera à répondre automatiquement aux prochains messages du client."
+                            : "L'Assistant HBC sera mis en pause et le client sera informé qu'un conseiller humain prend le relais."
+                    }
+                    confirmLabel={
+                        isHumanTakeover ? "Réactiver l'IA" : "Prendre la main"
+                    }
+                    onConfirm={() => {
+                        setConfirmToggleOpen(false);
+                        void handleToggleTakeover();
+                    }}
+                />
+            )}
         </Card>
     );
 }

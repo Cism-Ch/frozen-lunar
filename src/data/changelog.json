@@ -3,6 +3,20 @@
   "freshnessWindowDays": 14,
   "entries": [
     {
+      "key": "rel-2026-12-s58-59",
+      "version": "1.17.0",
+      "sprint": "Sprints 58–59",
+      "publishedAt": "2026-12-04T18:40:00Z",
+      "category": "improvement",
+      "title": "Copilote IA Admin Fiabilisé (10 Outils) & Refonte Espace Client (Cartes Devis + Chat Séparé)",
+      "summary": "Fiabilisation complète du Copilote IA Admin (résolution tolérante des codes HBC-..., mémoire 6 tours, 10 actions récurrentes confirmées) et refonte UX de l'Espace Client (cartes devis responsives, bouton « Dupliquer ce devis » et séparation stricte Chat Client / Console Opérateur Admin).",
+      "highlights": [
+        "Copilote IA Admin (/admin/assistant) : résolveur tolérant HBC-YYYY-HHMMSS-XXXXXX / court / CUID, contexte élargi (devis, flotte, partenaires, messages non lus, avis clients, IP bloquées 24h) et 10 outils confirmés par modale (dont validation/refus/remise en attente avec email invariant).",
+        "Chat Suivi Dossier (OrderChat) : séparation stricte côté serveur anti-usurpation (asRole) et interfaces distinctes entre la Messagerie Client (« Assistant HBC 24/7 », bouton « Parler à un conseiller humain ») et la Console Opérateur Admin (prise de main + 3 réponses rapides).",
+        "Espace Client : cartes devis restructurées en 3 zones responsives avec QuoteStatusBadge uniforme et renommage intuitif du bouton en « Dupliquer ce devis »."
+      ]
+    },
+    {
       "key": "rel-2026-12-s56-57",
       "version": "1.16.0",
       "sprint": "Sprints 56–57",

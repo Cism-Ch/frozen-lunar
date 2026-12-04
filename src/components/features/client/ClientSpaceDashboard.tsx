@@ -8,22 +8,21 @@ import {
     Building2,
     Calendar,
     CheckCircle2,
-    Clock,
+    Copy,
     Download,
     FileText,
+    Headset,
     Loader2,
     LogOut,
     MapPin,
     MessageSquare,
     Plus,
     RefreshCw,
-    RotateCcw,
     Save,
     ShieldCheck,
     Trash2,
     Truck,
     User,
-    XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +53,7 @@ import { authClient } from "@/lib/auth-client";
 import { safeFormatDate } from "@/lib/date-utils";
 import { LocationPicker } from "@/components/features/LocationPicker";
 import { ClientKycSection } from "@/components/features/client/ClientKycSection";
+import { QuoteStatusBadge } from "@/components/features/admin/QuoteStatusBadge";
 import {
     computeOverallKycStatus,
     EMPTY_KYC_STATE,
@@ -306,11 +306,11 @@ export function ClientSpaceDashboard() {
         try {
             const res = await reorderClientQuoteAction(quoteId);
             if (res.error || !res.data) {
-                toast.error(res.error || "Impossible de recommander.");
+                toast.error(res.error || "Impossible de dupliquer ce devis.");
                 return;
             }
             toast.success(
-                `Nouvelle commande ${res.data.trackingCode} créée en 1 clic !`
+                `Devis dupliqué avec succès (${res.data.trackingCode}) !`
             );
             await loadDashboard();
         } finally {
@@ -640,109 +640,103 @@ export function ClientSpaceDashboard() {
                     ) : (
                         <div className="grid gap-4">
                             {quotes.map((q) => (
-                                <Card key={q.id}>
-                                    <CardContent className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center">
-                                        <div className="space-y-2">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="bg-muted rounded px-2 py-0.5 font-mono text-xs font-bold">
-                                                    {q.trackingCode}
-                                                </span>
+                                <Card
+                                    key={q.id}
+                                    className="overflow-hidden transition-shadow hover:shadow-md"
+                                >
+                                    {/* Zone 1 : En-tête (Référence, Statut uniforme, Montant mis en avant) */}
+                                    <div className="bg-muted/20 flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="bg-background rounded-md border px-2.5 py-0.5 font-mono text-xs font-bold tracking-tight">
+                                                {q.trackingCode}
+                                            </span>
+                                            <QuoteStatusBadge status={q.status} />
+                                            {q.threadStatus ===
+                                                "HUMAN_TAKEOVER" && (
                                                 <Badge
                                                     variant="outline"
-                                                    className={
-                                                        q.status === "VALIDATED"
-                                                            ? "min-w-[6.75rem] border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                                                            : q.status ===
-                                                                "REJECTED"
-                                                              ? "border-destructive/40 bg-destructive/10 text-destructive min-w-[6.75rem]"
-                                                              : q.status ===
-                                                                  "CANCELLED"
-                                                                ? "border-muted-foreground/30 bg-muted text-muted-foreground min-w-[6.75rem]"
-                                                                : "min-w-[6.75rem] border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                                                    }
+                                                    size="sm"
+                                                    className="gap-1 border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                                                 >
-                                                    {q.status ===
-                                                        "VALIDATED" && (
-                                                        <CheckCircle2 className="mr-1 h-3 w-3" />
-                                                    )}
-                                                    {q.status ===
-                                                        "REJECTED" && (
-                                                        <XCircle className="mr-1 h-3 w-3" />
-                                                    )}
-                                                    {q.status ===
-                                                        "CANCELLED" && (
-                                                        <Ban className="mr-1 h-3 w-3" />
-                                                    )}
-                                                    {q.status === "PENDING" && (
-                                                        <Clock className="mr-1 h-3 w-3" />
-                                                    )}
-                                                    {q.statusLabel}
+                                                    <Headset className="h-3 w-3" />
+                                                    Conseiller en ligne
                                                 </Badge>
+                                            )}
+                                        </div>
+
+                                        <span className="text-primary text-base font-bold sm:text-lg">
+                                            {q.amount}
+                                        </span>
+                                    </div>
+
+                                    {/* Zone 2 : Corps structuré en 2 colonnes responsives (Prestation & Trajet/Date) */}
+                                    <CardContent className="space-y-3 px-5 py-4">
+                                        <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
+                                            <div className="space-y-1.5">
+                                                <p className="text-foreground text-sm font-semibold sm:text-base">
+                                                    {q.itemType}
+                                                </p>
                                                 {q.vehicleName && (
-                                                    <Badge variant="secondary">
+                                                    <Badge
+                                                        variant="secondary"
+                                                        size="sm"
+                                                        className="gap-1"
+                                                    >
+                                                        <Truck className="h-3 w-3" />
                                                         {q.vehicleQuantity}×{" "}
                                                         {q.vehicleName}
                                                     </Badge>
                                                 )}
-                                                {q.threadStatus ===
-                                                    "HUMAN_TAKEOVER" && (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="border-primary/40 bg-primary/10 text-primary"
-                                                    >
-                                                        Validateur en ligne
-                                                    </Badge>
-                                                )}
                                             </div>
 
-                                            <p className="text-base font-semibold">
-                                                {q.itemType} —{" "}
-                                                <span className="text-primary">
-                                                    {q.amount}
-                                                </span>
-                                            </p>
-
-                                            <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
-                                                <span className="inline-flex items-center gap-1">
-                                                    <MapPin className="h-3.5 w-3.5" />
-                                                    {q.pickupLocation} →{" "}
-                                                    {q.dropoffLocation}
-                                                </span>
-                                                <span>•</span>
-                                                <span className="inline-flex items-center gap-1">
-                                                    <Calendar className="h-3.5 w-3.5" />
-                                                    Transport :{" "}
-                                                    {safeFormatDate(
-                                                        q.transportDate
-                                                    )}
-                                                </span>
+                                            <div className="text-muted-foreground space-y-1.5 text-xs">
+                                                <p className="flex items-start gap-1.5">
+                                                    <MapPin className="text-primary mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                                    <span className="leading-snug">
+                                                        {q.pickupLocation} →{" "}
+                                                        {q.dropoffLocation}
+                                                    </span>
+                                                </p>
+                                                <p className="flex items-center gap-1.5">
+                                                    <Calendar className="text-primary h-3.5 w-3.5 shrink-0" />
+                                                    <span>
+                                                        Transport :{" "}
+                                                        {safeFormatDate(
+                                                            q.transportDate
+                                                        )}
+                                                    </span>
+                                                </p>
                                             </div>
-                                            {q.status === "CANCELLED" &&
-                                                q.cancellationReason && (
-                                                    <p className="text-destructive/90 text-xs">
-                                                        <strong>
-                                                            Motif
-                                                            d&apos;annulation :
-                                                        </strong>{" "}
-                                                        {q.cancellationReason}
-                                                    </p>
-                                                )}
                                         </div>
 
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <Button
-                                                asChild
-                                                size="sm"
-                                                className="min-h-[40px] gap-1.5"
-                                            >
-                                                <Link
-                                                    href={`/espace-client/quotes/${q.id}`}
-                                                >
-                                                    <MessageSquare className="h-3.5 w-3.5" />
-                                                    Suivi &amp; Chat Direct
-                                                </Link>
-                                            </Button>
+                                        {q.status === "CANCELLED" &&
+                                            q.cancellationReason && (
+                                                <p className="border-destructive/20 bg-destructive/5 text-destructive/90 rounded-lg border px-3 py-2 text-xs">
+                                                    <strong>
+                                                        Motif d&apos;annulation
+                                                        :
+                                                    </strong>{" "}
+                                                    {q.cancellationReason}
+                                                </p>
+                                            )}
+                                    </CardContent>
 
+                                    {/* Zone 3 : Pied d'actions alignées (CTA principal + actions secondaires) */}
+                                    <div className="bg-muted/10 flex flex-col gap-2 border-t px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <Button
+                                            asChild
+                                            size="sm"
+                                            className="min-h-[40px] w-full gap-1.5 sm:w-auto"
+                                        >
+                                            <Link
+                                                href={`/espace-client/quotes/${q.id}`}
+                                            >
+                                                <MessageSquare className="h-3.5 w-3.5" />
+                                                Suivi &amp; Chat Direct
+                                            </Link>
+                                        </Button>
+
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <Button
                                                 type="button"
                                                 variant="outline"
@@ -764,14 +758,15 @@ export function ClientSpaceDashboard() {
                                                 onClick={() =>
                                                     setReorderTarget(q)
                                                 }
+                                                title="Créer un nouveau devis identique pré-rempli"
                                                 className="min-h-[40px] gap-1.5"
                                             >
                                                 {reorderingId === q.id ? (
                                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                                 ) : (
-                                                    <RotateCcw className="h-3.5 w-3.5" />
+                                                    <Copy className="h-3.5 w-3.5" />
                                                 )}
-                                                Recommander (1-Clic)
+                                                Dupliquer ce devis
                                             </Button>
 
                                             {(q.status === "PENDING" ||
@@ -796,7 +791,7 @@ export function ClientSpaceDashboard() {
                                                 </Button>
                                             )}
                                         </div>
-                                    </CardContent>
+                                    </div>
                                 </Card>
                             ))}
                         </div>
@@ -1153,19 +1148,19 @@ export function ClientSpaceDashboard() {
                 </DialogContent>
             </Dialog>
 
-            {/* Modale centrée de confirmation Recommande 1-Clic */}
+            {/* Modale centrée de confirmation Dupliquer ce devis */}
             <ConfirmDialog
                 open={!!reorderTarget}
                 onOpenChange={(open) => {
                     if (!open) setReorderTarget(null);
                 }}
-                title={`Recommander le transport ${reorderTarget?.trackingCode || ""} ?`}
+                title={`Dupliquer le devis ${reorderTarget?.trackingCode || ""} ?`}
                 description={
                     reorderTarget
-                        ? `Un nouveau devis identique (${reorderTarget.itemType} : ${reorderTarget.pickupLocation} → ${reorderTarget.dropoffLocation}) sera créé immédiatement pour dans 48h.`
+                        ? `Un nouveau dossier identique (${reorderTarget.itemType} : ${reorderTarget.pickupLocation} → ${reorderTarget.dropoffLocation}) sera créé immédiatement avec une nouvelle référence HBC pour dans 48h.`
                         : ""
                 }
-                confirmLabel="Confirmer la commande"
+                confirmLabel="Dupliquer le devis"
                 onConfirm={() => {
                     if (reorderTarget) {
                         void handleReorder(reorderTarget.id);

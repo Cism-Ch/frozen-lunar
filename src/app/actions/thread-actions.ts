@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { SupportSenderRole, SupportThreadStatus } from "@/generated/prisma/client";
+import {
+    SupportSenderRole,
+    SupportThreadStatus,
+} from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import {
     requireAdmin,
@@ -36,6 +39,7 @@ const sendMessageSchema = z.object({
         .trim()
         .min(1, "Le message ne peut pas être vide")
         .max(1500, "Le message ne peut pas dépasser 1500 caractères"),
+    asRole: z.enum(["client", "admin"]).optional(),
 });
 
 const toggleTakeoverSchema = z.object({
@@ -58,7 +62,7 @@ function wantsHumanValidator(message: string): boolean {
 }
 
 /**
- * Récupère ou initialise le fil de discussion hybride (IA + Validateur humain) lié à un devis.
+ * Récupère ou initialise le fil de discussion hybride (Assistant HBC + Conseiller humain) lié à un devis.
  * Protégé contre toute tentative d'accès IDOR via `requireQuoteOwnershipOrAdmin`.
  */
 export async function getOrCreateQuoteThreadAction(
@@ -90,7 +94,7 @@ export async function getOrCreateQuoteThreadAction(
                 trackingCode: quote.trackingCode,
                 id: quote.id,
             });
-            const welcomeText = `Bonjour ${quote.clientName}, bienvenue sur le suivi dédié de votre dossier ${quoteRef} (${quote.itemType} : ${quote.pickupLocation} vers ${quote.dropoffLocation}). Je suis l'assistant IA HBC Logistique ; posez-moi vos questions ou demandez un validateur humain à tout moment.`;
+            const welcomeText = `Bonjour ${quote.clientName}, bienvenue sur la messagerie dédiée à votre dossier ${quoteRef} (${quote.itemType} : ${quote.pickupLocation} vers ${quote.dropoffLocation}). Je suis l'Assistant HBC Logistique ; posez-moi vos questions ou demandez un conseiller humain à tout moment.`;
 
             thread = await prisma.supportThread.create({
                 data: {
@@ -100,7 +104,7 @@ export async function getOrCreateQuoteThreadAction(
                     messages: {
                         create: {
                             senderRole: SupportSenderRole.AI,
-                            senderName: "Assistant IA HBC",
+                            senderName: "Assistant HBC",
                             content: welcomeText,
                         },
                     },
@@ -142,13 +146,15 @@ export async function getOrCreateQuoteThreadAction(
 
 /**
  * Envoie un message dans le fil d'un devis :
- * - Si l'expéditeur est un administrateur, le fil passe automatiquement en `HUMAN_TAKEOVER` (IA en pause).
- * - Si l'expéditeur est le client et que le fil est en `AI_ACTIVE`, l'IA répond de manière concise (2-3 phrases)
- *   ou passe la main au validateur humain si le client le demande.
+ * - Sécurité anti-usurpation : un utilisateur non-admin est TOUJOURS forcé en rôle CLIENT côté serveur.
+ *   Seul un administrateur authentifié peut envoyer en mode `asRole: "client"` (ex: depuis `/espace-client`).
+ * - En mode opérateur admin, le fil passe automatiquement en `HUMAN_TAKEOVER` (Assistant en pause).
+ * - En mode client, si le fil est en `AI_ACTIVE`, l'Assistant HBC répond ou transfère à un conseiller humain.
  */
 export async function sendThreadMessageAction(input: {
     quoteId: string;
     content: string;
+    asRole?: "client" | "admin";
 }): Promise<{ data: SupportThreadDTO | null; error: string | null }> {
     try {
         const parsed = sendMessageSchema.safeParse(input);
@@ -161,7 +167,7 @@ export async function sendThreadMessageAction(input: {
             };
         }
 
-        const { quoteId, content } = parsed.data;
+        const { quoteId, content, asRole } = parsed.data;
         const quote = await prisma.quote.findUnique({
             where: { id: quoteId },
         });
@@ -175,6 +181,10 @@ export async function sendThreadMessageAction(input: {
             quote.email
         );
 
+        // Un non-admin ne peut JAMAIS envoyer un message en tant qu'ADMIN.
+        // Un admin sur l'interface `/espace-client` (asRole === "client") agit comme client sans déclencher HUMAN_TAKEOVER.
+        const effectiveIsAdmin = isAdmin && asRole !== "client";
+
         let thread = await prisma.supportThread.findUnique({
             where: { quoteId: quote.id },
         });
@@ -184,22 +194,24 @@ export async function sendThreadMessageAction(input: {
                 data: {
                     quoteId: quote.id,
                     userId: quote.userId ?? user.id,
-                    status: isAdmin
+                    status: effectiveIsAdmin
                         ? SupportThreadStatus.HUMAN_TAKEOVER
                         : SupportThreadStatus.AI_ACTIVE,
-                    assignedTo: isAdmin ? user.name || user.email : null,
+                    assignedTo: effectiveIsAdmin
+                        ? user.name || user.email
+                        : null,
                 },
             });
         }
 
-        if (isAdmin) {
-            // L'intervention d'un validateur humain met automatiquement l'IA en pause
+        if (effectiveIsAdmin) {
+            // L'intervention d'un conseiller humain met automatiquement l'assistant en pause
             await prisma.$transaction([
                 prisma.supportMessage.create({
                     data: {
                         threadId: thread.id,
                         senderRole: SupportSenderRole.ADMIN,
-                        senderName: `${user.name || "Validateur HBC"} (Validation)`,
+                        senderName: `${user.name || "Conseiller HBC"} (Équipe HBC)`,
                         content,
                     },
                 }),
@@ -235,30 +247,31 @@ export async function sendThreadMessageAction(input: {
                             data: {
                                 threadId: thread.id,
                                 senderRole: SupportSenderRole.AI,
-                                senderName: "Assistant IA HBC",
+                                senderName: "Assistant HBC",
                                 content:
-                                    "J'ai notifié nos validateurs humains à Abidjan et je me mets en pause. Un responsable d'exploitation va vous répondre directement dans cette discussion.",
+                                    "J'ai notifié nos conseillers à Abidjan et je me mets en pause. Un responsable d'exploitation va vous répondre directement dans cette discussion.",
                             },
                         }),
                     ]);
                 } else {
-                    const contextPrompt = `[Dossier #${quote.id.slice(0, 8)} | Statut: ${quote.status} | Montant: ${quote.amount} | Trajet: ${quote.pickupLocation} -> ${quote.dropoffLocation} | Marchandise: ${quote.itemType}] Question du client: ${content}`;
+                    const quoteRef = formatQuoteReference({
+                        id: quote.id,
+                        trackingCode: quote.trackingCode,
+                    });
+                    const contextPrompt = `[Dossier ${quoteRef} | Statut: ${quote.status} | Montant: ${quote.amount} | Trajet: ${quote.pickupLocation} -> ${quote.dropoffLocation} | Marchandise: ${quote.itemType}] Question du client: ${content}`;
                     const aiReply = await generateSupportAiResponse(
                         contextPrompt
                     );
 
                     const replyText =
                         aiReply?.message ||
-                        `Votre message concernant le dossier #${quote.id.slice(0, 8)} (${quote.pickupLocation} vers ${quote.dropoffLocation}) est bien noté. Notre validateur humain vérifie votre demande et mettra à jour votre statut très rapidement.`;
+                        `Votre message concernant le dossier ${quoteRef} (${quote.pickupLocation} vers ${quote.dropoffLocation}) est bien noté. Un conseiller HBC vérifie votre demande et reviendra vers vous très rapidement.`;
 
                     await prisma.supportMessage.create({
                         data: {
                             threadId: thread.id,
                             senderRole: SupportSenderRole.AI,
-                            senderName:
-                                aiReply?.source === "openrouter"
-                                    ? "Assistant IA HBC (Nemotron)"
-                                    : "Assistant IA HBC",
+                            senderName: "Assistant HBC",
                             content: replyText,
                         },
                     });
@@ -310,8 +323,8 @@ export async function sendThreadMessageAction(input: {
 }
 
 /**
- * Permet à un administrateur de basculer explicitement entre le mode Validateur Humain (`HUMAN_TAKEOVER`)
- * et l'Assistant IA (`AI_ACTIVE`).
+ * Permet à un administrateur de basculer explicitement entre le mode Conseiller Humain (`HUMAN_TAKEOVER`)
+ * et l'Assistant HBC (`AI_ACTIVE`).
  */
 export async function toggleThreadHumanTakeoverAction(input: {
     quoteId: string;
@@ -356,16 +369,16 @@ export async function toggleThreadHumanTakeoverAction(input: {
 
         const notice =
             mode === "HUMAN_TAKEOVER"
-                ? `${admin.name || "Un validateur HBC"} a pris la main sur la conversation (Assistant IA mis en pause).`
+                ? `${admin.name || "Un conseiller HBC"} a pris la main sur la conversation (Assistant HBC mis en pause).`
                 : mode === "AI_ACTIVE"
-                  ? "L'Assistant IA HBC a été réactivé pour répondre instantanément à vos questions."
+                  ? "L'Assistant HBC a été réactivé pour répondre instantanément à vos questions."
                   : "Cet échange a été marqué comme résolu.";
 
         await prisma.supportMessage.create({
             data: {
                 threadId: thread.id,
                 senderRole: SupportSenderRole.ADMIN,
-                senderName: admin.name || "Supervision HBC",
+                senderName: admin.name || "Équipe HBC",
                 content: notice,
             },
         });

@@ -11,7 +11,9 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | [>] IN PROGRESS         |  |  [?] ROADMAP            |  |       [X] ARCHIVES      |
 +-------------------------+  +-------------------------+  +-------------------------+
-|                         |  |                         |  | [x] SP 01..41 (Archived)|
+|                         |  |                         |  | [x] SP 01..44 (Archived)|
+|                         |  |                         |  | [x] TASK-COP-01..04     |
+|                         |  |                         |  | [x] TASK-UX-01..03      |
 |                         |  |                         |  | [x] TASK-DB-07..09      |
 |                         |  |                         |  | [x] TASK-QA-05          |
 |                         |  |                         |  | [x] TASK-UI-18          |
@@ -31,6 +33,42 @@
 |                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 59: Espace Client Quote Cards, "Dupliquer ce devis" & Client/Admin Chat Separation
+
+- [x] **`TASK-UX-01` - Strict Server-Side Chat Role Separation (`asRole` Anti-Spoofing) & Clean HBC Ref**
+  - **Target files:** `src/app/actions/thread-actions.ts`, `tests/unit/order-chat-role.test.ts`
+  - **Criteria:** [x] Enforced `CLIENT` server-side for non-admins regardless of `asRole`; allowed admin `asRole: "client"` on `/espace-client` without triggering `HUMAN_TAKEOVER`; used `formatQuoteReference` and `"Assistant HBC"` (zero `"Nemotron"` leak).
+
+- [x] **`TASK-UX-02` - Distinct Client Messaging vs Admin Operator Console in `OrderChat`**
+  - **Target files:** `src/components/features/client/OrderChat.tsx`
+  - **Criteria:** [x] Separated Client UI ("Messagerie de votre dossier", "Conseiller en ligne" / "Assistant HBC 24/7", "Parler à un conseiller humain" button) from Admin Console (operator header, takeover toggle, 3 quick reply templates).
+
+- [x] **`TASK-UX-03` - Redesign Espace Client Quote Cards, "Dupliquer ce devis" CTA & Detail Status Badge**
+  - **Target files:** `src/components/features/client/ClientSpaceDashboard.tsx`, `src/app/espace-client/quotes/[id]/page.tsx`, `src/data/changelog.json`
+  - **Criteria:** [x] Restructured quote cards into 3 responsive zones (Header/Body/Footer), renamed "Recommander (1-Clic)" to "Dupliquer ce devis" (`Copy`), unified `<QuoteStatusBadge />` on list & detail page, passed `4/4` tests, `pnpm next build` (`37/37`), `run_fullstack_eval.py --quick` (`100/100 PASS`), and `--sprint-gate`.
+
+---
+
+## Completed Sprint 58: Reliable Admin AI Copilot & Recurring Admin Operations
+
+- [x] **`TASK-COP-01` - Tolerant Entity Resolver (`HBC-...` / Short Ref / CUID / Name)**
+  - **Target files:** `src/lib/admin-copilot-resolver.ts`
+  - **Criteria:** [x] Resolved quotes by full `HBC-YYYY-HHMMSS-XXXXXX` trackingCode, short fallback `HBC-XXXXXX`, or CUID `id`; resolved vehicles by `id`/`slug`/`name` and partners by `id`/`companyName`.
+
+- [x] **`TASK-COP-02` - Copilot Multi-Turn Context, Full Read-Only Scope & 10 Recurring Admin Tools**
+  - **Target files:** `src/app/actions/admin-agent-actions.ts`
+  - **Criteria:** [x] Added 6-turn history, targeted lookup on `HBC-...`/email, full read context (Quotes, Vehicles, Partners, ContactMessages, CustomerFeedbacks, active 24h bans), `maxOutputTokens: 1400`, `stripAiThinkingTags`, and 10 Zod-validated modal-confirmed tools (`update_quote_status` delegating to `updateQuoteStatusAction` with `amount` saved first & mandatory `reason` for `PENDING`).
+
+- [x] **`TASK-COP-03` - Upgrade `AdminCopilotClient` UX (History, Clickable Links, Quick Prompts & Modal Details)**
+  - **Target files:** `src/components/features/admin/AdminCopilotClient.tsx`
+  - **Criteria:** [x] Sent 6-turn history, rendered clickable `href` dataItems, added unread contacts / feedbacks / active bans quick prompts, showed detailed confirmation preview, used uniform `Badge size="sm"`.
+
+- [x] **`TASK-COP-04` - Unit Tests & Verification Gate for Sprint 58**
+  - **Target files:** `tests/unit/admin-agent.test.ts`
+  - **Criteria:** [x] Covered tolerant `HBC-...` resolution, `update_quote_status` with `amount` + `reason` + email delegation, `mark_contacts_read`, `unban_rate_limit`, `update_feedback_status`, and non-admin guard; passed `6/6` tests, `pnpm next build` (`37/37`), and `run_fullstack_eval.py --quick` (`100/100 PASS`).
 
 ---
 
@@ -194,40 +232,4 @@
 
 ---
 
-## Completed Sprint 43: Human-First Support Chat Agent, Real DB Tracking & Rich UI Blocks
-
-- [x] **`TASK-SUP-03` - Fix Premature Robot Fallback, Real DB Quote Lookup & Anti-Hallucination**
-  - **Target files:** `src/lib/gemini.ts`, `src/lib/openrouter.ts`, `src/app/actions/ai-actions.ts`, `src/lib/support-agent/mock-responses.ts`, `src/hooks/useSupportChat.ts`
-  - **Criteria:** [x] Fixed JSON truncation/`<think>` parsing traps (`maxOutputTokens: 2048`, `stripAiThinkingTags`, `recoverSupportPayloadFromRawText`); removed fabricated `HBC-...` status in robot mode; wired real `lookupQuoteStatusTool` (requiring reference + email/phone verification) for both AI and Robot modes.
-
-- [x] **`TASK-SUP-04` - Human Advisor Persona, AI-Triggered Rich Blocks (`TutorialCard`) & Tests**
-  - **Target files:** `src/lib/support-agent/knowledge.ts`, `src/hooks/useSupportChat.ts`, `tests/unit/support-agent-human.test.ts`
-  - **Criteria:** [x] Rewrote system prompt to a warm human advisor persona with 10-turn memory; allowed AI responses to trigger `TutorialCard` (`tutorialId`) just like Robot mode; verified with `vitest` (`9/9`), `pnpm next build`, and RSI eval (`100/100` PASS).
-
----
-
-## Completed Sprint 44: End-to-End Newsletter System (Subscription, Double Safety & Admin)
-
-- [x] **`TASK-NWS-01` - Newsletter Backend, Rate-Limited Subscription, Welcome Email & Unsubscribe**
-  - **Target files:** `prisma/schema.prisma`, `src/app/actions/newsletter-actions.ts`, `src/app/api/newsletter/unsubscribe/route.ts`, `tests/unit/newsletter.test.ts`
-  - **Criteria:** [x] Added `NewsletterSubscriber` model synced to Supabase PostgreSQL; implemented Zod-validated, rate-limited & idempotent `subscribeNewsletterAction` sending an HBC-branded welcome email with 1-click unsubscribe link via `/api/newsletter/unsubscribe`.
-
-- [x] **`TASK-NWS-02` - Functional Footer Newsletter Form & Admin Subscribers/Broadcast Panel**
-  - **Target files:** `src/components/layout/Footer.tsx`, `src/app/admin/contacts/page.tsx`, `src/app/admin/contacts/components/ContactsDashboardView.tsx`, `src/components/features/admin/NewsletterAdminPanel.tsx`, `tests/unit/newsletter.test.ts`
-  - **Criteria:** [x] Wired real submit/loading/success/error states in `Footer.tsx`; added Admin Newsletter tab in `/admin/contacts` with KPIs, CSV export, subscriber deletion, and batched campaign broadcast; verified with `vitest` (`4/4`), `pnpm next build`, and RSI eval (`100/100` PASS).
-
----
-
-## Completed Sprint 42: Contact Form Email Delivery & Gmail SMTP Uptime Monitoring
-
-- [x] **`TASK-CNT-01` - Deliver Real Admin & Visitor Emails on `/contact` Submission**
-  - **Target files:** `src/app/actions/contact.ts`, `tests/unit/contact-and-health.test.ts`
-  - **Criteria:** [x] Sent HTML/text admin notification (`replyTo` sender) and visitor confirmation email via `sendTransactionalEmail` (Resend -> Gmail SMTP cascade) on `sendContactMessageAction`, escaping HTML and sanitizing CRLF headers.
-
-- [x] **`TASK-OPS-01` - Add Live Gmail SMTP Dependency Probe & Diagnostics on `/admin/status`**
-  - **Target files:** `src/lib/health-check.ts`, `src/app/actions/health-actions.ts`, `src/components/features/status/StatusDashboard.tsx`, `tests/unit/contact-and-health.test.ts`
-  - **Criteria:** [x] Probed Gmail SMTP (`nodemailer.verify()` with 3s timeout) in `getSystemHealthReport`, displayed Gmail SMTP status badge & diagnostics in `StatusDashboard`, enabled test email button when either Resend or Gmail SMTP is configured, and verified with `vitest` (`2/2`), `pnpm next build`, and RSI eval (`100/100` PASS).
-
----
-
-> Sprints 32–41 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).
+> Sprints 32–44 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).

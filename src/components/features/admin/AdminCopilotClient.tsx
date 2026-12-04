@@ -1,16 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import {
     Activity,
+    ArrowUpRight,
     Bot,
     CheckCircle2,
     FileText,
     Handshake,
     Loader2,
+    Mail,
+    MessageSquare,
     Play,
     Send,
     ShieldAlert,
+    ShieldBan,
     Sparkles,
     Truck,
     User,
@@ -57,6 +62,16 @@ const QUICK_PROMPTS = [
         icon: FileText,
     },
     {
+        label: "Messages non lus",
+        prompt: "Liste les messages de contact non lus",
+        icon: Mail,
+    },
+    {
+        label: "Avis clients",
+        prompt: "Affiche les nouveaux avis clients à traiter",
+        icon: MessageSquare,
+    },
+    {
         label: "Stock de la flotte",
         prompt: "Affiche l'état des stocks et tarifs de la flotte",
         icon: Truck,
@@ -67,18 +82,76 @@ const QUICK_PROMPTS = [
         icon: Handshake,
     },
     {
+        label: "IP bloquées 24h",
+        prompt: "Liste les IP bloquées 24h actuellement",
+        icon: ShieldBan,
+    },
+    {
         label: "Santé des services",
         prompt: "Vérifie la santé des services et d'Upstash Redis",
         icon: Activity,
     },
 ] as const;
 
+const TOOL_LABELS: Record<AdminProposedAction["tool"], string> = {
+    update_quote_status: "Statut devis + email client invariant",
+    update_quote_amount: "Montant devis",
+    add_quote_note: "Note interne devis",
+    resend_quote_email: "Renvoi email statut client",
+    update_vehicle_stock: "Stock flotte",
+    update_vehicle_price: "Tarif journalier FCFA",
+    update_partner_status: "Décision partenaire KYC",
+    mark_contacts_read: "Messages contact lus",
+    update_feedback_status: "Statut avis client",
+    unban_rate_limit: "Levée de blocage IP 24h",
+};
+
+function formatActionConfirmDetails(action: AdminProposedAction): string {
+    const parts: string[] = [action.summary];
+    if (action.tool === "update_quote_status") {
+        parts.push(`Cible : ${action.quoteId} → ${action.status}`);
+        if (action.amount) parts.push(`Montant : ${action.amount}`);
+        if (action.reason) parts.push(`Motif : ${action.reason}`);
+        parts.push(
+            "Un email client invariant HBC sera automatiquement envoyé."
+        );
+    } else if (action.tool === "update_quote_amount") {
+        parts.push(`Devis : ${action.quoteId} • Nouveau montant : ${action.amount}`);
+    } else if (action.tool === "add_quote_note") {
+        parts.push(`Devis : ${action.quoteId} • Note : ${action.note}`);
+    } else if (action.tool === "resend_quote_email") {
+        parts.push(`Devis : ${action.quoteId}`);
+        if (action.customNote) parts.push(`Précision : ${action.customNote}`);
+    } else if (action.tool === "update_vehicle_stock") {
+        parts.push(
+            `Véhicule : ${action.vehicleId} • Nouveau stock : ${action.availableQuantity}`
+        );
+    } else if (action.tool === "update_vehicle_price") {
+        parts.push(
+            `Véhicule : ${action.vehicleId} • Nouveau tarif : ${action.dailyRateFcfa.toLocaleString("fr-FR")} FCFA / jour`
+        );
+    } else if (action.tool === "update_partner_status") {
+        parts.push(`Partenaire : ${action.partnerId} → ${action.status}`);
+    } else if (action.tool === "mark_contacts_read") {
+        parts.push(
+            action.contactIds?.length
+                ? `${action.contactIds.length} message(s) sélectionné(s)`
+                : "Tous les messages non lus"
+        );
+    } else if (action.tool === "update_feedback_status") {
+        parts.push(`Avis : ${action.feedbackId} → ${action.status}`);
+    } else if (action.tool === "unban_rate_limit") {
+        parts.push(`Scope : ${action.scope} • Identifiant : ${action.identifier}`);
+    }
+    return parts.join(" — ");
+}
+
 export function AdminCopilotClient() {
     const [messages, setMessages] = useState<CopilotMessage[]>([
         {
             id: "welcome",
             role: "assistant",
-            text: "Bonjour ! Je suis votre Copilote IA d'administration HBC Logistique. Vous pouvez me demander des synthèses (devis, flotte, partenaires, santé des services) ou me demander d'exécuter une action (ajuster un stock, modifier un tarif FCFA, valider un devis ou agréer un partenaire). Toute modification de données passe toujours par une confirmation explicite.",
+            text: "Bonjour ! Je suis votre Copilote IA d'administration HBC Logistique. Demandez-moi des synthèses (devis, messages non lus, avis clients, flotte, partenaires, IP bloquées, santé) ou une action opérationnelle (valider/refuser/remettre en attente un devis par code HBC-..., ajuster un montant ou un stock, renvoyer un email client, marquer les contacts lus, débannir une IP). Chaque écriture passe par une confirmation explicite.",
         },
     ]);
     const [input, setInput] = useState("");
@@ -99,6 +172,15 @@ export function AdminCopilotClient() {
         const trimmed = promptText.trim();
         if (!trimmed || isSending) return;
 
+        // Historique des 6 derniers échanges (hors message d'accueil statique)
+        const history = messages
+            .filter((m) => m.id !== "welcome")
+            .slice(-6)
+            .map((m) => ({
+                role: m.role,
+                text: m.text.slice(0, 800),
+            }));
+
         setInput("");
         const userMsg: CopilotMessage = {
             id: nextMsgId("u"),
@@ -109,7 +191,10 @@ export function AdminCopilotClient() {
         setIsSending(true);
 
         try {
-            const res = await askAdminCopilotAction({ prompt: trimmed });
+            const res = await askAdminCopilotAction({
+                prompt: trimmed,
+                history,
+            });
             if (res.error || !res.data) {
                 toast.error(res.error || "Le copilote n'a pas pu répondre.");
                 return;
@@ -169,9 +254,11 @@ export function AdminCopilotClient() {
                     </h1>
                 </div>
                 <p className="text-muted-foreground text-sm">
-                    Pilotez la plateforme par chat : consultez vos indicateurs
-                    ou demandez une action sécurisée (stock, tarif FCFA, devis,
-                    partenaire) avec validation par modale centrée.
+                    Pilotez vos opérations récurrentes par chat : consultez vos
+                    dossiers ou exécutez des actions sécurisées (devis{" "}
+                    <span className="font-mono text-xs">HBC-...</span>, flotte,
+                    partenaires, contacts, avis, sécurité IP) avec confirmation
+                    obligatoire.
                 </p>
             </div>
 
@@ -196,26 +283,26 @@ export function AdminCopilotClient() {
             {/* Fenêtre de chat */}
             <Card className="flex flex-col overflow-hidden border-2">
                 <CardHeader className="bg-muted/30 border-b pb-3">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <Bot className="text-primary h-4 w-4" />
                                 Console Agent Opérationnel
                             </CardTitle>
                             <CardDescription className="text-xs">
-                                Exemple : « Passe le stock du Bus 64 places à 3
-                                disponibles » ou « Valide le devis HBC-2026-... à
-                                300 000 FCFA »
+                                Exemples : « Valide le devis HBC-2026-... à 350
+                                000 FCFA », « Marque les messages non lus comme
+                                lus » ou « Passe le stock du Bus 64 places à 3 »
                             </CardDescription>
                         </div>
-                        <Badge variant="outline" className="gap-1 text-[11px]">
+                        <Badge variant="outline" size="sm" className="gap-1">
                             <ShieldAlert className="text-primary h-3 w-3" />
                             Confirmation requise avant écriture
                         </Badge>
                     </div>
                 </CardHeader>
 
-                <CardContent className="max-h-[480px] min-h-[340px] space-y-4 overflow-y-auto p-5">
+                <CardContent className="max-h-[500px] min-h-[340px] space-y-4 overflow-y-auto p-5">
                     {messages.map((msg) => (
                         <div
                             key={msg.id}
@@ -236,10 +323,7 @@ export function AdminCopilotClient() {
                                         <Bot className="text-primary h-3 w-3" />
                                         <span>Copilote IA HBC</span>
                                         {msg.source && (
-                                            <Badge
-                                                variant="secondary"
-                                                className="text-[10px]"
-                                            >
+                                            <Badge variant="secondary" size="sm">
                                                 {msg.source}
                                             </Badge>
                                         )}
@@ -259,29 +343,54 @@ export function AdminCopilotClient() {
 
                             {msg.dataItems && msg.dataItems.length > 0 && (
                                 <div className="grid w-full max-w-2xl gap-2 sm:grid-cols-2">
-                                    {msg.dataItems.map((item, idx) => (
-                                        <div
-                                            key={`${item.label}-${idx}`}
-                                            className="bg-background flex items-center justify-between gap-2 rounded-xl border p-3 text-xs"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="truncate font-semibold">
-                                                    {item.label}
-                                                </p>
-                                                <p className="text-muted-foreground truncate">
-                                                    {item.value}
-                                                </p>
-                                            </div>
-                                            {item.badge && (
-                                                <Badge
-                                                    variant="outline"
-                                                    className="shrink-0 text-[10px]"
+                                    {msg.dataItems.map((item, idx) => {
+                                        const cardBody = (
+                                            <>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="flex items-center gap-1 truncate font-semibold">
+                                                        <span className="truncate">
+                                                            {item.label}
+                                                        </span>
+                                                        {item.href && (
+                                                            <ArrowUpRight className="text-primary h-3 w-3 shrink-0" />
+                                                        )}
+                                                    </p>
+                                                    <p className="text-muted-foreground truncate">
+                                                        {item.value}
+                                                    </p>
+                                                </div>
+                                                {item.badge && (
+                                                    <Badge
+                                                        variant="outline"
+                                                        size="sm"
+                                                    >
+                                                        {item.badge}
+                                                    </Badge>
+                                                )}
+                                            </>
+                                        );
+
+                                        if (item.href) {
+                                            return (
+                                                <Link
+                                                    key={`${item.label}-${idx}`}
+                                                    href={item.href}
+                                                    className="bg-background hover:border-primary/50 hover:bg-muted/30 flex items-center justify-between gap-2 rounded-xl border p-3 text-xs transition-colors"
                                                 >
-                                                    {item.badge}
-                                                </Badge>
-                                            )}
-                                        </div>
-                                    ))}
+                                                    {cardBody}
+                                                </Link>
+                                            );
+                                        }
+
+                                        return (
+                                            <div
+                                                key={`${item.label}-${idx}`}
+                                                className="bg-background flex items-center justify-between gap-2 rounded-xl border p-3 text-xs"
+                                            >
+                                                {cardBody}
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             )}
 
@@ -290,8 +399,11 @@ export function AdminCopilotClient() {
                                     <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                                         <div className="space-y-1 text-xs">
                                             <p className="text-primary font-semibold uppercase">
-                                                Action proposée (
-                                                {msg.proposedAction.tool})
+                                                {
+                                                    TOOL_LABELS[
+                                                        msg.proposedAction.tool
+                                                    ]
+                                                }
                                             </p>
                                             <p className="text-foreground font-medium">
                                                 {msg.proposedAction.summary}
@@ -299,7 +411,10 @@ export function AdminCopilotClient() {
                                         </div>
 
                                         {msg.actionExecuted ? (
-                                            <Badge className="shrink-0 gap-1 bg-emerald-600 text-white">
+                                            <Badge
+                                                size="sm"
+                                                className="gap-1 bg-emerald-600 text-white"
+                                            >
                                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                                 Exécutée
                                             </Badge>
@@ -370,10 +485,14 @@ export function AdminCopilotClient() {
                 onOpenChange={(open) => {
                     if (!open && !isExecuting) setConfirmActionTarget(null);
                 }}
-                title="Confirmer l'exécution de cette action ?"
+                title={
+                    confirmActionTarget
+                        ? `Confirmer : ${TOOL_LABELS[confirmActionTarget.action.tool]}`
+                        : "Confirmer l'exécution de cette action ?"
+                }
                 description={
                     confirmActionTarget
-                        ? `${confirmActionTarget.action.summary} (Outil : ${confirmActionTarget.action.tool}). Cette modification sera immédiatement appliquée en base de données.`
+                        ? formatActionConfirmDetails(confirmActionTarget.action)
                         : ""
                 }
                 confirmLabel={
