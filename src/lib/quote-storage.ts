@@ -9,7 +9,8 @@ export interface QuoteHistoryEvent {
 export interface QuotePricingLine {
     id: string;
     label: string;
-    category: "base" | "distance" | "handling" | "insurance" | "margin" | "other";
+    category:
+        "base" | "distance" | "handling" | "insurance" | "margin" | "other";
     amountFcfa: number;
 }
 
@@ -44,6 +45,16 @@ export interface QuotePartnerAssignment {
     assignedBy: string;
 }
 
+export interface QuoteStatusEmailDelivery {
+    status: "sent" | "failed";
+    forStatus: "VALIDATED" | "REJECTED" | "PENDING";
+    recipient: string;
+    provider: "resend" | "gmail_smtp" | "none";
+    sentAt: string;
+    reason?: string;
+    error?: string;
+}
+
 export interface QuoteSupplementaryInfo {
     category: "materials" | "container" | "machinery" | "structure" | "other";
     // Matériaux
@@ -71,6 +82,7 @@ export interface QuoteSupplementaryInfo {
     attachments?: string[];
     pricingBreakdown?: QuotePricingBreakdown;
     partnerAssignment?: QuotePartnerAssignment;
+    statusEmailDelivery?: QuoteStatusEmailDelivery;
 }
 
 export interface QuoteVehicleSummary {

@@ -56,8 +56,7 @@ const STATUS_BADGE: Record<
     },
     REJECTED: {
         label: "Refusé",
-        className:
-            "border-destructive/40 bg-destructive/10 text-destructive",
+        className: "border-destructive/40 bg-destructive/10 text-destructive",
         icon: XCircle,
     },
 };
@@ -291,7 +290,7 @@ export function AdminPartnersClient({
 
                                         <Badge
                                             variant="outline"
-                                            className={badge.className}
+                                            className={`min-w-[8.25rem] ${badge.className}`}
                                         >
                                             {badge.label}
                                         </Badge>

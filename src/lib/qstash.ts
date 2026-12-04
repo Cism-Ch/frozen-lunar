@@ -49,7 +49,7 @@ export type QuoteStatusEmailPayload = {
     clientName: string;
     email: string;
     quoteId: string;
-    status: "VALIDATED" | "REJECTED";
+    status: "VALIDATED" | "REJECTED" | "PENDING";
     amount?: string;
     pickup: string;
     dropoff: string;

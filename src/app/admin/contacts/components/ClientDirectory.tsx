@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import type { ClientDirectoryItem } from "@/types/contact";
 import { QuoteStatus } from "@/generated/prisma/browser";
+import { QuoteStatusBadge } from "@/components/features/admin/QuoteStatusBadge";
 import {
     Card,
     CardContent,
@@ -12,7 +13,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
     Table,
     TableBody,
@@ -74,32 +74,9 @@ export function ClientDirectory({ initialClients }: ClientDirectoryProps) {
         [initialClients]
     );
 
-    const getQuoteStatusBadge = (status: QuoteStatus) => {
-        switch (status) {
-            case QuoteStatus.VALIDATED:
-                return (
-                    <Badge className="bg-emerald-600/90 text-xs font-medium text-white hover:bg-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400">
-                        Validé
-                    </Badge>
-                );
-            case QuoteStatus.REJECTED:
-                return (
-                    <Badge variant="destructive" className="text-xs">
-                        Refusé
-                    </Badge>
-                );
-            case QuoteStatus.PENDING:
-            default:
-                return (
-                    <Badge
-                        variant="outline"
-                        className="border-amber-500/30 text-xs text-amber-600 dark:text-amber-400"
-                    >
-                        En attente
-                    </Badge>
-                );
-        }
-    };
+    const getQuoteStatusBadge = (status: string) => (
+        <QuoteStatusBadge status={status} />
+    );
 
     return (
         <div className="space-y-6">

@@ -25,10 +25,11 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { QuoteStatusBadge } from "@/components/features/admin/QuoteStatusBadge";
 import { QuotePricingStudio } from "@/components/features/admin/QuotePricingStudio";
 import { QuotePartnerDispatch } from "@/components/features/admin/QuotePartnerDispatch";
+import { QuoteEmailDeliveryCard } from "@/components/features/admin/QuoteEmailDeliveryCard";
+import { QuoteStatusConfirmDialog } from "@/components/features/admin/QuoteStatusConfirmDialog";
 import { QuoteTimeline } from "./components/QuoteTimeline";
 import { OrderChat } from "@/components/features/client/OrderChat";
 import {
@@ -54,17 +55,12 @@ import {
     Paperclip,
     Phone,
     Save,
-    Sparkles,
     Truck,
     User,
     XCircle,
 } from "lucide-react";
 import { safeFormatDate } from "@/lib/date-utils";
 import { toast } from "sonner";
-import {
-    draftEmailAction,
-    sendAdminQuoteEmailAction,
-} from "@/app/actions/ai-actions";
 import {
     prepareWhatsAppQuoteMessageAction,
     logWhatsAppContactAction,
@@ -129,12 +125,6 @@ export default function QuoteWorkspacePage() {
         null
     );
     const [updatingStatus, setUpdatingStatus] = useState(false);
-
-    // Email IA
-    const [emailOpen, setEmailOpen] = useState(false);
-    const [emailDraft, setEmailDraft] = useState({ subject: "", body: "" });
-    const [generatingEmail, setGeneratingEmail] = useState(false);
-    const [sendingEmail, setSendingEmail] = useState(false);
 
     // WhatsApp IA
     const [whatsappOpen, setWhatsappOpen] = useState(false);
@@ -213,17 +203,28 @@ export default function QuoteWorkspacePage() {
         }
     };
 
-    const executeStatusChange = async () => {
+    const executeStatusChange = async (reason?: string) => {
         if (!quote || !pendingStatus) return;
         setUpdatingStatus(true);
         try {
             const result = await updateQuoteStatusAction(
                 quote.id,
-                pendingStatus
+                pendingStatus,
+                reason
             );
             if (result.success) {
                 await refreshQuote(quote.id);
-                toast.success(`Statut mis à jour : ${pendingStatus}`);
+                if (result.emailDelivery?.status === "sent") {
+                    toast.success(
+                        `Statut mis à jour (${pendingStatus}) — email client envoyé.`
+                    );
+                } else if (result.emailDelivery?.status === "failed") {
+                    toast.warning(
+                        `Statut mis à jour (${pendingStatus}), mais l'email client n'a pas pu être envoyé.`
+                    );
+                } else {
+                    toast.success(`Statut mis à jour : ${pendingStatus}`);
+                }
                 setPendingStatus(null);
             } else {
                 toast.error(result.error || "Erreur lors de la mise à jour");
@@ -286,65 +287,8 @@ export default function QuoteWorkspacePage() {
         await refreshQuote(quote.id);
     };
 
-    const handleGenerateEmail = async (
-        type: "validation" | "refusal" | "question"
-    ) => {
-        if (!quote) return;
-        const ref = formatQuoteReference({
-            trackingCode: quote.trackingCode,
-            id: quote.id,
-        });
-        setGeneratingEmail(true);
-        setEmailOpen(true);
-        setEmailDraft({ subject: "Génération en cours...", body: "" });
-        try {
-            const res = await draftEmailAction({
-                type,
-                clientName: quote.client,
-                quoteId: ref,
-            });
-            if (res.data) {
-                setEmailDraft(res.data);
-            } else {
-                toast.error(res.error || "Erreur de génération d'email");
-                setEmailOpen(false);
-            }
-        } catch (error: unknown) {
-            logger.error("Error generating AI email", error);
-            toast.error("Erreur de génération d'email");
-            setEmailOpen(false);
-        } finally {
-            setGeneratingEmail(false);
-        }
-    };
-
-    const handleSendEmail = async () => {
-        if (!quote || sendingEmail) return;
-        setSendingEmail(true);
-        try {
-            const res = await sendAdminQuoteEmailAction({
-                quoteId: quote.id,
-                subject: emailDraft.subject,
-                body: emailDraft.body,
-            });
-            if (res.data) {
-                toast.success(`Email envoyé au client (${res.data.provider})`);
-                setEmailOpen(false);
-                await refreshQuote(quote.id);
-            } else {
-                toast.error(res.error || "Impossible d'envoyer l'email");
-            }
-        } catch (error: unknown) {
-            logger.error("Error sending quote email", error);
-            toast.error("Impossible d'envoyer l'email");
-        } finally {
-            setSendingEmail(false);
-        }
-    };
-
     const hasChanges = quote
-        ? amount !== (quote.amount || "") ||
-          notes !== (quote.userNotes || "")
+        ? amount !== (quote.amount || "") || notes !== (quote.userNotes || "")
         : false;
 
     if (loading) {
@@ -378,7 +322,10 @@ export default function QuoteWorkspacePage() {
                         className="h-9 w-9 shrink-0 rounded-xl"
                         asChild
                     >
-                        <Link href="/admin/quotes" aria-label="Retour aux devis">
+                        <Link
+                            href="/admin/quotes"
+                            aria-label="Retour aux devis"
+                        >
                             <ArrowLeft className="h-4 w-4" />
                         </Link>
                     </Button>
@@ -407,13 +354,19 @@ export default function QuoteWorkspacePage() {
                                 )}
                             </button>
                             <QuoteStatusBadge status={quote.status} />
-                            <Badge variant="outline" className="font-mono text-xs">
+                            <Badge
+                                variant="outline"
+                                className="font-mono text-xs"
+                            >
                                 {quote.amount || "À calculer"}
                             </Badge>
                         </div>
                         <p className="text-muted-foreground mt-0.5 text-xs">
                             {quote.client} • Créé le{" "}
-                            {safeFormatDate(quote.date, "dd MMM yyyy 'à' HH:mm")}
+                            {safeFormatDate(
+                                quote.date,
+                                "dd MMM yyyy 'à' HH:mm"
+                            )}
                         </p>
                     </div>
                 </div>
@@ -530,7 +483,8 @@ export default function QuoteWorkspacePage() {
                                             <CalendarIcon className="text-primary h-4 w-4" />
                                             <div>
                                                 <p className="text-muted-foreground text-xs">
-                                                    Échéance / Date &amp; heure prévue
+                                                    Échéance / Date &amp; heure
+                                                    prévue
                                                 </p>
                                                 <p className="text-sm font-semibold">
                                                     {safeFormatDate(
@@ -563,7 +517,8 @@ export default function QuoteWorkspacePage() {
                                                     </p>
                                                     <p className="text-sm font-bold">
                                                         {quote.vehicleQuantity &&
-                                                        quote.vehicleQuantity > 1
+                                                        quote.vehicleQuantity >
+                                                            1
                                                             ? `${quote.vehicleQuantity}× `
                                                             : ""}
                                                         {quote.vehicle.name}
@@ -571,12 +526,24 @@ export default function QuoteWorkspacePage() {
                                                 </div>
                                             </div>
                                             <div className="flex flex-wrap items-center gap-1.5">
-                                                <Badge variant="secondary" className="text-xs">
-                                                    {quote.vehicle.capacityLabel}
+                                                <Badge
+                                                    variant="secondary"
+                                                    className="text-xs"
+                                                >
+                                                    {
+                                                        quote.vehicle
+                                                            .capacityLabel
+                                                    }
                                                 </Badge>
-                                                {quote.vehicle.dailyRateFcfa && (
-                                                    <Badge variant="outline" className="font-mono text-xs">
-                                                        {quote.vehicle.dailyRateFcfa.toLocaleString("fr-FR")}{" "}
+                                                {quote.vehicle
+                                                    .dailyRateFcfa && (
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="font-mono text-xs"
+                                                    >
+                                                        {quote.vehicle.dailyRateFcfa.toLocaleString(
+                                                            "fr-FR"
+                                                        )}{" "}
                                                         FCFA/j
                                                     </Badge>
                                                 )}
@@ -586,7 +553,8 @@ export default function QuoteWorkspacePage() {
 
                                     {/* Contraintes */}
                                     {(quote.supplementaryInfo?.hazardous ||
-                                        quote.supplementaryInfo?.requiresCrane ||
+                                        quote.supplementaryInfo
+                                            ?.requiresCrane ||
                                         quote.supplementaryInfo?.urgency ===
                                             "urgent" ||
                                         quote.supplementaryInfo?.urgency ===
@@ -796,7 +764,9 @@ export default function QuoteWorkspacePage() {
                                 <CardContent className="space-y-2.5">
                                     {quote.status === "Annulé" ? (
                                         <p className="text-muted-foreground rounded-lg border border-dashed p-3 text-xs">
-                                            Ce dossier a été annulé par le client. Les changements de statut sont verrouillés.
+                                            Ce dossier a été annulé par le
+                                            client. Les changements de statut
+                                            sont verrouillés.
                                         </p>
                                     ) : (
                                         <>
@@ -824,7 +794,9 @@ export default function QuoteWorkspacePage() {
                                                 variant="outline"
                                                 className="w-full justify-start"
                                                 onClick={() =>
-                                                    setPendingStatus("En attente")
+                                                    setPendingStatus(
+                                                        "En attente"
+                                                    )
                                                 }
                                             >
                                                 <Clock className="mr-2 h-4 w-4 text-amber-500" />
@@ -833,29 +805,19 @@ export default function QuoteWorkspacePage() {
                                         </>
                                     )}
 
-                                    <div className="grid grid-cols-2 gap-2 pt-2">
-                                        <Button
-                                            size="sm"
-                                            variant="secondary"
-                                            onClick={() =>
-                                                handleGenerateEmail(
-                                                    "validation"
-                                                )
+                                    <div className="pt-2">
+                                        <QuoteEmailDeliveryCard
+                                            quoteId={quote.id}
+                                            clientEmail={quote.email}
+                                            quoteStatus={quote.status}
+                                            delivery={
+                                                quote.supplementaryInfo
+                                                    ?.statusEmailDelivery
                                             }
-                                        >
-                                            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-purple-500" />
-                                            Email Valid.
-                                        </Button>
-                                        <Button
-                                            size="sm"
-                                            variant="secondary"
-                                            onClick={() =>
-                                                handleGenerateEmail("refusal")
-                                            }
-                                        >
-                                            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-purple-500" />
-                                            Email Refus
-                                        </Button>
+                                            onResent={() => {
+                                                void refreshQuote(quote.id);
+                                            }}
+                                        />
                                     </div>
                                 </CardContent>
                             </Card>
@@ -899,7 +861,8 @@ export default function QuoteWorkspacePage() {
                             quote.vehicle
                                 ? {
                                       name: quote.vehicle.name,
-                                      dailyRateFcfa: quote.vehicle.dailyRateFcfa,
+                                      dailyRateFcfa:
+                                          quote.vehicle.dailyRateFcfa,
                                       quantity: quote.vehicleQuantity || 1,
                                   }
                                 : undefined
@@ -966,98 +929,16 @@ export default function QuoteWorkspacePage() {
                 </TabsContent>
             </Tabs>
 
-            {/* Confirmation Statut */}
-            <ConfirmDialog
+            {/* Modale renforcée de confirmation de statut + motif */}
+            <QuoteStatusConfirmDialog
                 open={pendingStatus !== null}
-                onOpenChange={(open) => !open && setPendingStatus(null)}
-                title={`Passer le dossier ${quoteRef} en "${pendingStatus}" ?`}
-                description="Cette modification sera immédiatement enregistrée et tracée dans le journal d'audit."
-                confirmLabel="Confirmer"
-                cancelLabel="Annuler"
-                variant={pendingStatus === "Refusé" ? "destructive" : "default"}
+                targetStatus={pendingStatus}
+                quoteRef={quoteRef}
+                clientEmail={quote.email}
                 isLoading={updatingStatus}
+                onOpenChange={(open) => !open && setPendingStatus(null)}
                 onConfirm={executeStatusChange}
             />
-
-            {/* Modale Email IA */}
-            <Dialog open={emailOpen} onOpenChange={setEmailOpen}>
-                <DialogContent className="sm:max-w-[625px]">
-                    <DialogHeader>
-                        <DialogTitle>Assistant de Rédaction Email IA</DialogTitle>
-                        <DialogDescription>
-                            Ajustez le brouillon avant de le copier ou
-                            l&apos;envoyer au client.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-3">
-                        <div className="grid gap-2">
-                            <Label>Objet</Label>
-                            <Input
-                                value={emailDraft.subject}
-                                onChange={(e) =>
-                                    setEmailDraft({
-                                        ...emailDraft,
-                                        subject: e.target.value,
-                                    })
-                                }
-                                disabled={generatingEmail}
-                            />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label>Message</Label>
-                            <Textarea
-                                value={emailDraft.body}
-                                onChange={(e) =>
-                                    setEmailDraft({
-                                        ...emailDraft,
-                                        body: e.target.value,
-                                    })
-                                }
-                                className="h-[200px]"
-                                disabled={generatingEmail}
-                            />
-                        </div>
-                    </div>
-                    <DialogFooter className="flex-wrap gap-2">
-                        <Button
-                            variant="secondary"
-                            onClick={() => setEmailOpen(false)}
-                            disabled={sendingEmail}
-                        >
-                            Fermer
-                        </Button>
-                        <Button
-                            variant="outline"
-                            onClick={async () => {
-                                await navigator.clipboard.writeText(
-                                    `${emailDraft.subject}\n\n${emailDraft.body}`
-                                );
-                                toast.success("Brouillon copié dans le presse-papier");
-                            }}
-                            disabled={generatingEmail || sendingEmail}
-                        >
-                            Copier le brouillon
-                        </Button>
-                        <Button
-                            onClick={handleSendEmail}
-                            disabled={
-                                generatingEmail ||
-                                sendingEmail ||
-                                !emailDraft.subject.trim() ||
-                                !emailDraft.body.trim()
-                            }
-                            className="gap-1.5"
-                        >
-                            {sendingEmail ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                                <Mail className="h-4 w-4" />
-                            )}
-                            Envoyer au client
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
 
             {/* Modale WhatsApp IA */}
             <Dialog open={whatsappOpen} onOpenChange={setWhatsappOpen}>

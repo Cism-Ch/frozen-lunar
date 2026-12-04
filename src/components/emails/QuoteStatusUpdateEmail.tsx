@@ -13,10 +13,12 @@ import {
 import * as React from "react";
 import { COMPANY_CONFIG } from "@/lib/company-config";
 
+export type QuoteEmailStatus = "VALIDATED" | "REJECTED" | "PENDING";
+
 export interface QuoteStatusUpdateEmailProps {
     clientName: string;
     quoteId: string;
-    status: "VALIDATED" | "REJECTED";
+    status: QuoteEmailStatus;
     amount?: string;
     pickup: string;
     dropoff: string;
@@ -33,17 +35,42 @@ export const QuoteStatusUpdateEmail = ({
     note,
 }: QuoteStatusUpdateEmailProps) => {
     const isValidated = status === "VALIDATED";
+    const isPending = status === "PENDING";
     const siteUrl =
         process.env.NEXT_PUBLIC_APP_URL || COMPANY_CONFIG.contact.website;
+
+    const bannerBg = isValidated
+        ? "#ECFDF5"
+        : isPending
+          ? "#FFFBEB"
+          : "#FEF2F2";
+    const bannerBorder = isValidated
+        ? "#A7F3D0"
+        : isPending
+          ? "#FDE68A"
+          : "#FECACA";
+    const bannerTextColor = isValidated
+        ? "#065F46"
+        : isPending
+          ? "#92400E"
+          : "#991B1B";
+
+    const previewText = isValidated
+        ? `Votre devis ${quoteId} est validé — ${COMPANY_CONFIG.shortName}`
+        : isPending
+          ? `Votre dossier ${quoteId} a été remis en attente — ${COMPANY_CONFIG.shortName}`
+          : `Mise à jour de votre dossier ${quoteId} — ${COMPANY_CONFIG.shortName}`;
+
+    const bannerTitle = isValidated
+        ? `Devis ${quoteId} validé par notre exploitation`
+        : isPending
+          ? `Dossier ${quoteId} remis en attente de complément ou vérification`
+          : `Dossier ${quoteId} non retenu en l'état`;
 
     return (
         <Html lang="fr">
             <Head />
-            <Preview>
-                {isValidated
-                    ? `Votre devis ${quoteId} est validé — ${COMPANY_CONFIG.shortName}`
-                    : `Mise à jour de votre dossier ${quoteId} — ${COMPANY_CONFIG.shortName}`}
-            </Preview>
+            <Preview>{previewText}</Preview>
             <Body style={main}>
                 <Container style={container}>
                     <Section style={headerBanner}>
@@ -60,10 +87,8 @@ export const QuoteStatusUpdateEmail = ({
 
                         <Section
                             style={{
-                                backgroundColor: isValidated
-                                    ? "#ECFDF5"
-                                    : "#FEF2F2",
-                                border: `1px solid ${isValidated ? "#A7F3D0" : "#FECACA"}`,
+                                backgroundColor: bannerBg,
+                                border: `1px solid ${bannerBorder}`,
                                 borderRadius: "10px",
                                 padding: "14px 18px",
                                 marginBottom: "20px",
@@ -71,15 +96,13 @@ export const QuoteStatusUpdateEmail = ({
                         >
                             <Text
                                 style={{
-                                    color: isValidated ? "#065F46" : "#991B1B",
+                                    color: bannerTextColor,
                                     fontSize: "14.5px",
                                     fontWeight: 700,
                                     margin: 0,
                                 }}
                             >
-                                {isValidated
-                                    ? `Devis ${quoteId} validé par notre exploitation`
-                                    : `Dossier ${quoteId} non retenu en l'état`}
+                                {bannerTitle}
                             </Text>
                         </Section>
 
@@ -100,7 +123,13 @@ export const QuoteStatusUpdateEmail = ({
                             )}
                             {note && (
                                 <Text style={lineLast}>
-                                    <strong>Précision d&apos;équipe :</strong>{" "}
+                                    <strong>
+                                        {isPending
+                                            ? "Motif de mise en attente :"
+                                            : isValidated
+                                              ? "Précision d'équipe :"
+                                              : "Motif communiqué :"}
+                                    </strong>{" "}
                                     {note}
                                 </Text>
                             )}

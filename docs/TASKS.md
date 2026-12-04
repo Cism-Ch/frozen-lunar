@@ -11,9 +11,11 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | [>] IN PROGRESS         |  |  [?] ROADMAP            |  |       [X] ARCHIVES      |
 +-------------------------+  +-------------------------+  +-------------------------+
-|                         |  |                         |  | [x] SP 01..40 (Archived)|
+|                         |  |                         |  | [x] SP 01..41 (Archived)|
 |                         |  |                         |  | [x] TASK-DB-07..09      |
 |                         |  |                         |  | [x] TASK-QA-05          |
+|                         |  |                         |  | [x] TASK-UI-18          |
+|                         |  |                         |  | [x] TASK-MAIL-01..02    |
 |                         |  |                         |  | [x] TASK-SEC-07..17     |
 |                         |  |                         |  | [x] TASK-PERF-03..04    |
 |                         |  |                         |  | [x] TASK-SUP-03..04     |
@@ -29,6 +31,26 @@
 |                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 57: Invariant Quote Status Emails, Delivery Tracker & Pending-Cause Modal
+
+- [x] **`TASK-MAIL-01` - Auto-Send Invariant `QuoteStatusUpdateEmail` (Validated/Rejected/Pending) & Persist Delivery Status**
+  - **Target files:** `src/components/emails/QuoteStatusUpdateEmail.tsx`, `src/lib/qstash.ts`, `src/app/api/workflow/email/route.ts`, `src/lib/quote-storage.ts`, `src/app/actions/quote-management.ts`
+  - **Criteria:** [x] Extended invariant React Email template & schemas to support `VALIDATED`, `REJECTED`, and `PENDING` (with reason); auto-sent in `updateQuoteStatusAction(id, status, reason?)`, persisted `supplementaryInfo.statusEmailDelivery`, and exposed `resendQuoteStatusEmailAction`.
+
+- [x] **`TASK-MAIL-02` - Replace AI Email Buttons With `QuoteEmailDeliveryCard` & Reinforced Cause Modal + Unit Tests**
+  - **Target files:** `src/components/features/admin/QuoteEmailDeliveryCard.tsx`, `src/components/features/admin/QuoteStatusConfirmDialog.tsx`, `src/app/admin/quotes/[id]/page.tsx`, `src/data/changelog.json`, `tests/unit/quote-status-email.test.ts`
+  - **Criteria:** [x] Replaced AI validation/refusal email draft buttons with `QuoteEmailDeliveryCard` (real status badge + 1-click resend); reinforced status confirmation modal with preset/custom cause selector (required for `En attente`); passed `5/5` tests, `pnpm next build` (`37/37`), `run_fullstack_eval.py --quick` (`100/100 PASS`), and `--sprint-gate`.
+
+---
+
+## Completed Sprint 56: Responsive Uniform Status Badges & Fluid Font Scaling
+
+- [x] **`TASK-UI-18` - Uniform Height/Width, Single-Line Wrap Guard & Fluid Font Scaling on Status Badges**
+  - **Target files:** `src/components/ui/badge.tsx`, `src/components/features/admin/QuoteStatusBadge.tsx`, `src/app/admin/contacts/components/ClientDirectory.tsx`, `src/app/admin/contacts/components/ContactMessagesInbox.tsx`, `src/components/features/partners/AdminPartnersClient.tsx`, `src/components/features/admin/FeedbackAdminBoard.tsx`, `src/components/features/status/StatusDashboard.tsx`, `src/components/features/client/ClientKycSection.tsx`, `src/components/features/client/ClientSpaceDashboard.tsx`
+  - **Criteria:** [x] Added `whitespace-nowrap`, `shrink-0`, `w-fit`, `justify-center`, uniform `size` heights (`h-5`/`h-6`/`h-7`) and fluid `clamp()` font scaling in `Badge`; enforced uniform `min-w` across status badge groups so "En attente" stays strictly on 1 line; replaced duplicate `ClientDirectory` quote badge with `QuoteStatusBadge`; passed `pnpm next build` (`37/37`), `run_fullstack_eval.py --quick` (`100/100 PASS`), and `ship-integrity-gate --diff-only`.
 
 ---
 
@@ -208,28 +230,4 @@
 
 ---
 
-## Completed Sprint 41: Partner Value Proposition, Revenue Simulator & Quote Partner Dispatch
-
-- [x] **`TASK-PRT-01` - Partner Benefits & Interactive FCFA Revenue Simulator on `/partenaires`**
-  - **Target files:** `src/components/features/partners/PartnerBenefitsSection.tsx`, `src/app/partenaires/page.tsx`
-  - **Criteria:** [x] Presented 4 concrete partner advantages (0 FCFA signup, pre-qualified B2B missions, secured payment, empty-return monetization) + interactive FCFA monthly net revenue simulator by vehicle category, fleet size, and rotations/month.
-
-- [x] **`TASK-PRT-02` - Approved Partner Dispatch, Margin Calculator & 1-Click Mission Send on `/admin/quotes/[id]`**
-  - **Target files:** `src/lib/quote-storage.ts`, `src/app/actions/partner-actions.ts`, `src/components/features/admin/QuotePartnerDispatch.tsx`, `src/app/admin/quotes/[id]/page.tsx`, `tests/unit/partner-dispatch.test.ts`
-  - **Criteria:** [x] Allowed admins to assign an `APPROVED` partner to a quote with net FCFA payout, auto-computed HBC margin, sent mission sheet via WhatsApp or transactional Email, preserved existing `supplementaryInfo` keys, and verified with `vitest` (`2/2`), `pnpm next build`, and `python evals/run_fullstack_eval.py --quick` (`100/100` PASS).
-
----
-
-## Completed Sprint 39: Security Headers, Endpoint Rate-Limiting & Anti-Abuse Hardening
-
-- [x] **`TASK-SEC-07` - Harden `/api/admin/check`, Security Headers & Authenticated Mutation Rate-Limits**
-  - **Target files:** `src/app/api/admin/check/route.ts`, `next.config.ts`, `src/app/actions/client-space-actions.ts`
-  - **Criteria:** [x] Added fail-open rate limiting + `Cache-Control: no-store` + sanitized errors on `GET /api/admin/check`; added `poweredByHeader: false`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` in `next.config.ts`; rate-limited `saveClientKycDocumentAction`.
-
-- [x] **`TASK-SEC-08` - Security Hardening Regression Tests**
-  - **Target files:** `tests/unit/security-hardening.test.ts`
-  - **Criteria:** [x] Verified `GET /api/admin/check` returns `429` when rate-limited and includes `Cache-Control: no-store` (`7/7` PASS).
-
----
-
-> Sprints 32–40 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).
+> Sprints 32–41 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).

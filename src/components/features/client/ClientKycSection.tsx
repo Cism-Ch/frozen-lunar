@@ -145,25 +145,28 @@ export function ClientKycSection({
                 </div>
 
                 {overallStatus === "VERIFIED" ? (
-                    <Badge className="w-fit gap-1.5 bg-emerald-600 text-white">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                    <Badge className="min-w-[9.5rem] gap-1.5 bg-emerald-600 text-white">
+                        <CheckCircle2 />
                         Identité vérifiée
                     </Badge>
                 ) : overallStatus === "ACTION_REQUIRED" ? (
-                    <Badge variant="destructive" className="w-fit gap-1.5">
-                        <AlertTriangle className="h-3.5 w-3.5" />
+                    <Badge
+                        variant="destructive"
+                        className="min-w-[9.5rem] gap-1.5"
+                    >
+                        <AlertTriangle />
                         Document à corriger
                     </Badge>
                 ) : overallStatus === "PENDING" ? (
                     <Badge
                         variant="secondary"
-                        className="w-fit gap-1.5 border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                        className="min-w-[9.5rem] gap-1.5 border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300"
                     >
-                        <Clock className="h-3.5 w-3.5" />
+                        <Clock />
                         Validation en attente
                     </Badge>
                 ) : (
-                    <Badge variant="outline" className="w-fit gap-1.5">
+                    <Badge variant="outline" className="min-w-[9.5rem] gap-1.5">
                         Non vérifié
                     </Badge>
                 )}
@@ -187,38 +190,44 @@ export function ClientKycSection({
                                         {spec.label}
                                     </span>
                                     <Badge
+                                        size="sm"
                                         variant={
                                             spec.required
                                                 ? "secondary"
                                                 : "outline"
                                         }
-                                        className="text-[10px]"
+                                        className="min-w-[5.25rem]"
                                     >
                                         {spec.required
                                             ? "Obligatoire"
                                             : "Recommandé"}
                                     </Badge>
                                     {uploaded?.status === "APPROVED" && (
-                                        <Badge className="gap-1 bg-emerald-600 text-[10px] text-white">
-                                            <CheckCircle2 className="h-3 w-3" />
+                                        <Badge
+                                            size="sm"
+                                            className="min-w-[5.75rem] bg-emerald-600 text-white"
+                                        >
+                                            <CheckCircle2 />
                                             Validé
                                         </Badge>
                                     )}
                                     {uploaded?.status === "PENDING" && (
                                         <Badge
+                                            size="sm"
                                             variant="outline"
-                                            className="gap-1 border-amber-500/40 text-[10px] text-amber-600 dark:text-amber-400"
+                                            className="min-w-[5.75rem] border-amber-500/40 text-amber-600 dark:text-amber-400"
                                         >
-                                            <Clock className="h-3 w-3" />
+                                            <Clock />
                                             En attente
                                         </Badge>
                                     )}
                                     {uploaded?.status === "REJECTED" && (
                                         <Badge
+                                            size="sm"
                                             variant="destructive"
-                                            className="gap-1 text-[10px]"
+                                            className="min-w-[5.75rem]"
                                         >
-                                            <XCircle className="h-3 w-3" />
+                                            <XCircle />
                                             Refusé
                                         </Badge>
                                     )}
@@ -272,9 +281,7 @@ export function ClientKycSection({
                                         ) : (
                                             <FileUp className="h-3.5 w-3.5" />
                                         )}
-                                        {uploaded
-                                            ? "Remplacer"
-                                            : "Téléverser"}
+                                        {uploaded ? "Remplacer" : "Téléverser"}
                                     </span>
                                 </label>
                             </div>

@@ -20,6 +20,14 @@ import {
 } from "@/lib/tracking-code";
 import { safeFormatDate } from "@/lib/date-utils";
 import { logger } from "@/lib/logger";
+import {
+    EMAIL_SENDER,
+    isAnyEmailProviderConfigured,
+    sendTransactionalEmail,
+} from "@/lib/email";
+import { COMPANY_CONFIG } from "@/lib/company-config";
+import { QuoteStatusUpdateEmail } from "@/components/emails/QuoteStatusUpdateEmail";
+import type { QuoteStatusEmailDelivery } from "@/lib/quote-storage";
 
 type QuoteWithHistory = Quote & {
     history: QuoteHistory[];
@@ -53,6 +61,20 @@ const quoteFiltersSchema = z
 const updateQuoteStatusSchema = z.object({
     id: quoteIdSchema,
     status: z.string().min(1, "Le statut est requis"),
+    reason: z
+        .string()
+        .trim()
+        .max(500, "Le motif ne doit pas dépasser 500 caractères")
+        .optional(),
+});
+
+const resendStatusEmailSchema = z.object({
+    id: quoteIdSchema,
+    customNote: z
+        .string()
+        .trim()
+        .max(500, "La précision ne doit pas dépasser 500 caractères")
+        .optional(),
 });
 
 const updateQuoteDetailsSchema = z.object({
@@ -590,10 +612,135 @@ export async function getQuoteByIdAction(id: string) {
  * Update quote status
  * Nécessite les privilèges administrateur
  */
-export async function updateQuoteStatusAction(id: string, status: string) {
+/**
+ * Envoie l'email client invariant (QuoteStatusUpdateEmail) et retourne son statut réel de livraison.
+ */
+async function dispatchQuoteStatusEmail(
+    quote: {
+        id: string;
+        trackingCode: string | null;
+        clientName: string;
+        email: string;
+        amount: string | null;
+        pickupLocation: string;
+        dropoffLocation: string;
+        supplementaryInfo: Prisma.JsonValue;
+    },
+    targetStatus: "VALIDATED" | "REJECTED" | "PENDING",
+    reason?: string
+): Promise<QuoteStatusEmailDelivery> {
+    const sentAt = new Date().toISOString();
+    const quoteRef = formatQuoteReference({
+        id: quote.id,
+        trackingCode: quote.trackingCode,
+    });
+    const cleanReason = reason?.trim() || undefined;
+
+    let delivery: QuoteStatusEmailDelivery;
+
+    if (!isAnyEmailProviderConfigured()) {
+        delivery = {
+            status: "failed",
+            forStatus: targetStatus,
+            recipient: quote.email,
+            provider: "none",
+            sentAt,
+            reason: cleanReason,
+            error: "Aucun fournisseur email configuré (Resend ou Gmail SMTP).",
+        };
+    } else {
+        const subject =
+            targetStatus === "VALIDATED"
+                ? `Devis ${quoteRef} validé — ${COMPANY_CONFIG.shortName}`
+                : targetStatus === "PENDING"
+                  ? `Devis ${quoteRef} remis en attente — ${COMPANY_CONFIG.shortName}`
+                  : `Mise à jour de votre devis ${quoteRef} — ${COMPANY_CONFIG.shortName}`;
+
+        try {
+            const res = await sendTransactionalEmail({
+                from: EMAIL_SENDER,
+                to: [quote.email],
+                subject,
+                react: QuoteStatusUpdateEmail({
+                    clientName: quote.clientName,
+                    quoteId: quoteRef,
+                    status: targetStatus,
+                    amount: quote.amount || undefined,
+                    pickup: quote.pickupLocation,
+                    dropoff: quote.dropoffLocation,
+                    note: cleanReason,
+                }),
+            });
+
+            if (res.error) {
+                delivery = {
+                    status: "failed",
+                    forStatus: targetStatus,
+                    recipient: quote.email,
+                    provider: res.provider,
+                    sentAt,
+                    reason: cleanReason,
+                    error: res.error.message,
+                };
+            } else {
+                delivery = {
+                    status: "sent",
+                    forStatus: targetStatus,
+                    recipient: quote.email,
+                    provider: res.provider,
+                    sentAt,
+                    reason: cleanReason,
+                };
+            }
+        } catch (err: unknown) {
+            delivery = {
+                status: "failed",
+                forStatus: targetStatus,
+                recipient: quote.email,
+                provider: "none",
+                sentAt,
+                reason: cleanReason,
+                error:
+                    err instanceof Error
+                        ? err.message
+                        : "Erreur lors de l'envoi de l'email client.",
+            };
+        }
+    }
+
+    // Fusion sécurisée dans supplementaryInfo (préserve pricingBreakdown, partnerAssignment, attachments...)
+    const existingInfo =
+        quote.supplementaryInfo &&
+        typeof quote.supplementaryInfo === "object" &&
+        !Array.isArray(quote.supplementaryInfo)
+            ? (quote.supplementaryInfo as Record<string, unknown>)
+            : { category: "other" };
+
+    await prisma.quote.update({
+        where: { id: quote.id },
+        data: {
+            supplementaryInfo: {
+                ...existingInfo,
+                statusEmailDelivery: delivery,
+            } as unknown as Prisma.InputJsonValue,
+        },
+    });
+
+    return delivery;
+}
+
+/**
+ * Update quote status & automatically send invariant React Email notification to the client.
+ * Nécessite les privilèges administrateur.
+ */
+export async function updateQuoteStatusAction(
+    id: string,
+    status: string,
+    reason?: string
+) {
     try {
         const admin = await requireAdmin();
-        const validated = updateQuoteStatusSchema.parse({ id, status });
+        const validated = updateQuoteStatusSchema.parse({ id, status, reason });
         const enumStatus = statusToEnum(validated.status);
 
         const existing = await prisma.quote.findUnique({
@@ -615,12 +762,34 @@ export async function updateQuoteStatusAction(id: string, status: string) {
             data: { status: enumStatus },
         });
 
-        // Add history entry
+        // Envoi automatique du template invariant (Validé / Refusé / Remis en attente)
+        let emailDelivery: QuoteStatusEmailDelivery | null = null;
+        if (
+            enumStatus === QuoteStatus.VALIDATED ||
+            enumStatus === QuoteStatus.REJECTED ||
+            enumStatus === QuoteStatus.PENDING
+        ) {
+            emailDelivery = await dispatchQuoteStatusEmail(
+                quote,
+                enumStatus,
+                validated.reason
+            );
+        }
+
+        const reasonSuffix = validated.reason
+            ? ` — Motif : ${validated.reason}`
+            : "";
+        const emailSuffix = emailDelivery
+            ? emailDelivery.status === "sent"
+                ? ` (Email client envoyé via ${emailDelivery.provider})`
+                : ` (Échec email client : ${emailDelivery.error || "non configuré"})`
+            : "";
+
         await prisma.quoteHistory.create({
             data: {
                 quoteId: validated.id,
                 action: "Changement de statut",
-                description: `Statut changé en : ${validated.status}`,
+                description: `Statut changé en : ${validated.status}${reasonSuffix}${emailSuffix}`,
                 user: admin.name || admin.email,
             },
         });
@@ -637,6 +806,7 @@ export async function updateQuoteStatusAction(id: string, status: string) {
                 id: quote.id,
                 status: enumToStatus(quote.status),
             },
+            emailDelivery,
         };
     } catch (error: unknown) {
         logger.error("Update Quote Status Error", error);
@@ -650,6 +820,96 @@ export async function updateQuoteStatusAction(id: string, status: string) {
         return {
             success: false,
             error: errorResponse.message,
+        };
+    }
+}
+
+/**
+ * Renvoie manuellement l'email client invariant correspondant au statut actuel du devis.
+ * Nécessite les privilèges administrateur.
+ */
+export async function resendQuoteStatusEmailAction(
+    id: string,
+    customNote?: string
+): Promise<{
+    data: { delivery: QuoteStatusEmailDelivery } | null;
+    error: string | null;
+}> {
+    try {
+        const admin = await requireAdmin();
+        const parsed = resendStatusEmailSchema.safeParse({ id, customNote });
+        if (!parsed.success) {
+            return {
+                data: null,
+                error:
+                    parsed.error.issues[0]?.message ||
+                    "Paramètres d'envoi invalides.",
+            };
+        }
+
+        const quote = await prisma.quote.findUnique({
+            where: { id: parsed.data.id },
+        });
+        if (!quote) {
+            return { data: null, error: "Devis introuvable." };
+        }
+        if (quote.status === QuoteStatus.CANCELLED) {
+            return {
+                data: null,
+                error: "Impossible d'envoyer une notification sur un dossier annulé.",
+            };
+        }
+
+        const existingInfo =
+            quote.supplementaryInfo &&
+            typeof quote.supplementaryInfo === "object" &&
+            !Array.isArray(quote.supplementaryInfo)
+                ? (quote.supplementaryInfo as Record<string, unknown>)
+                : null;
+        const previousReason =
+            (
+                existingInfo?.statusEmailDelivery as
+                    QuoteStatusEmailDelivery | undefined
+            )?.reason || undefined;
+
+        const delivery = await dispatchQuoteStatusEmail(
+            quote,
+            quote.status,
+            parsed.data.customNote || previousReason
+        );
+
+        await prisma.quoteHistory.create({
+            data: {
+                quoteId: quote.id,
+                action: "Notification Email Client",
+                description:
+                    delivery.status === "sent"
+                        ? `Email statut (${enumToStatus(quote.status)}) renvoyé à ${delivery.recipient} via ${delivery.provider}.`
+                        : `Échec du renvoi d'email à ${delivery.recipient} : ${delivery.error || "erreur inconnue"}.`,
+                user: admin.name || admin.email,
+            },
+        });
+
+        revalidatePath(`/admin/quotes/${quote.id}`);
+
+        if (delivery.status === "failed") {
+            return {
+                data: { delivery },
+                error:
+                    delivery.error ||
+                    "Impossible d'envoyer l'email de notification au client.",
+            };
+        }
+
+        return { data: { delivery }, error: null };
+    } catch (error: unknown) {
+        logger.error("Resend Quote Status Email Error", error);
+        return {
+            data: null,
+            error:
+                error instanceof Error
+                    ? error.message
+                    : "Erreur lors du renvoi de l'email client.",
         };
     }
 }

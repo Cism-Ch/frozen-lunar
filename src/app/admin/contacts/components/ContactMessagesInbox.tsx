@@ -343,7 +343,7 @@ export function ContactMessagesInbox({
         switch (status) {
             case ContactStatus.UNREAD:
                 return (
-                    <Badge className="bg-primary/90 text-primary-foreground hover:bg-primary text-xs font-semibold shadow-xs">
+                    <Badge className="bg-primary/90 text-primary-foreground hover:bg-primary min-w-[5.25rem] font-semibold shadow-xs">
                         Non lu
                     </Badge>
                 );
@@ -351,7 +351,7 @@ export function ContactMessagesInbox({
                 return (
                     <Badge
                         variant="outline"
-                        className="text-muted-foreground border-border text-xs font-medium"
+                        className="text-muted-foreground border-border min-w-[5.25rem] font-medium"
                     >
                         Lu
                     </Badge>
@@ -360,7 +360,7 @@ export function ContactMessagesInbox({
                 return (
                     <Badge
                         variant="secondary"
-                        className="bg-muted text-muted-foreground text-xs font-medium"
+                        className="bg-muted text-muted-foreground min-w-[5.25rem] font-medium"
                     >
                         Archivé
                     </Badge>

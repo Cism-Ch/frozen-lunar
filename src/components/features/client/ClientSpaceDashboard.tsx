@@ -201,8 +201,7 @@ export function ClientSpaceDashboard() {
                 });
                 if (res.error) {
                     toast.error(
-                        res.error.message ||
-                            "Impossible de créer votre compte."
+                        res.error.message || "Impossible de créer votre compte."
                     );
                     return;
                 }
@@ -336,10 +335,7 @@ export function ClientSpaceDashboard() {
             dropoff: q.dropoffLocation,
             transportDate: q.transportDate,
             status: q.statusLabel as
-                | "En attente"
-                | "Validé"
-                | "Refusé"
-                | "Annulé",
+                "En attente" | "Validé" | "Refusé" | "Annulé",
             amount: q.amount,
             userNotes: q.userNotes || undefined,
             source: "form",
@@ -370,9 +366,9 @@ export function ClientSpaceDashboard() {
                         Gérez vos transports et échangez en direct
                     </h1>
                     <p className="text-muted-foreground text-sm">
-                        Retrouvez l&apos;historique de vos devis, téléchargez vos
-                        PDF, enregistrez vos entrepôts favoris et discutez avec
-                        notre IA et nos validateurs humains.
+                        Retrouvez l&apos;historique de vos devis, téléchargez
+                        vos PDF, enregistrez vos entrepôts favoris et discutez
+                        avec notre IA et nos validateurs humains.
                     </p>
                 </div>
 
@@ -483,7 +479,7 @@ export function ClientSpaceDashboard() {
                     <div
                         className={`mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-all ${
                             isProfileVerified
-                                ? "bg-emerald-500/15 text-emerald-600 ring-2 ring-emerald-500 ring-offset-2 ring-offset-background dark:text-emerald-400"
+                                ? "ring-offset-background bg-emerald-500/15 text-emerald-600 ring-2 ring-emerald-500 ring-offset-2 dark:text-emerald-400"
                                 : "bg-primary/10 text-primary border-primary/20 border"
                         }`}
                         title={
@@ -506,8 +502,8 @@ export function ClientSpaceDashboard() {
                                     session.user.name}
                             </h1>
                             {isProfileVerified && (
-                                <Badge className="gap-1.5 bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
-                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                <Badge className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700">
+                                    <CheckCircle2 />
                                     Profil validé
                                 </Badge>
                             )}
@@ -655,14 +651,14 @@ export function ClientSpaceDashboard() {
                                                     variant="outline"
                                                     className={
                                                         q.status === "VALIDATED"
-                                                            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                                            ? "min-w-[6.75rem] border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                                                             : q.status ===
                                                                 "REJECTED"
-                                                              ? "border-destructive/40 bg-destructive/10 text-destructive"
+                                                              ? "border-destructive/40 bg-destructive/10 text-destructive min-w-[6.75rem]"
                                                               : q.status ===
                                                                   "CANCELLED"
-                                                                ? "border-muted-foreground/30 bg-muted text-muted-foreground"
-                                                                : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                                                                ? "border-muted-foreground/30 bg-muted text-muted-foreground min-w-[6.75rem]"
+                                                                : "min-w-[6.75rem] border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
                                                     }
                                                 >
                                                     {q.status ===
@@ -725,8 +721,8 @@ export function ClientSpaceDashboard() {
                                                 q.cancellationReason && (
                                                     <p className="text-destructive/90 text-xs">
                                                         <strong>
-                                                            Motif d&apos;annulation
-                                                            :
+                                                            Motif
+                                                            d&apos;annulation :
                                                         </strong>{" "}
                                                         {q.cancellationReason}
                                                     </p>
@@ -764,9 +760,7 @@ export function ClientSpaceDashboard() {
                                                 type="button"
                                                 variant="secondary"
                                                 size="sm"
-                                                disabled={
-                                                    reorderingId === q.id
-                                                }
+                                                disabled={reorderingId === q.id}
                                                 onClick={() =>
                                                     setReorderTarget(q)
                                                 }

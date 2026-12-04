@@ -84,8 +84,7 @@ const STATUS_META: Record<
     },
     outage: {
         label: "Indisponible",
-        badgeClass:
-            "border-destructive/30 bg-destructive/10 text-destructive",
+        badgeClass: "border-destructive/30 bg-destructive/10 text-destructive",
         dotClass: "bg-destructive",
         icon: XCircle,
     },
@@ -240,9 +239,7 @@ export function StatusDashboard({
                 identifier: ban.identifier,
             });
             if (res.error || !res.data?.unbanned) {
-                toast.error(
-                    res.error || "Impossible de lever le blocage."
-                );
+                toast.error(res.error || "Impossible de lever le blocage.");
                 return;
             }
             setActiveBans((prev) =>
@@ -267,7 +264,8 @@ export function StatusDashboard({
             setIsRefreshing(true);
             try {
                 if (mode === "admin") {
-                    const res = await getAdminHealthReportAction(forceBypassCache);
+                    const res =
+                        await getAdminHealthReportAction(forceBypassCache);
                     if (res.error || !res.data) {
                         toast.error(
                             res.error ||
@@ -315,7 +313,9 @@ export function StatusDashboard({
                 recipientEmail: testRecipient.trim() || undefined,
             });
             if (res.error || !res.data) {
-                toast.error(res.error || "Échec de l'envoi de l'email de test.");
+                toast.error(
+                    res.error || "Échec de l'envoi de l'email de test."
+                );
                 return;
             }
             setLastTestResult({
@@ -404,7 +404,8 @@ export function StatusDashboard({
                     <div className="text-muted-foreground flex flex-col items-start gap-1 text-xs sm:items-end">
                         <span className="inline-flex items-center gap-1.5 font-medium">
                             <Clock className="h-3.5 w-3.5" />
-                            Dernière vérification : {formatTime(report.checkedAt)}
+                            Dernière vérification :{" "}
+                            {formatTime(report.checkedAt)}
                         </span>
                         <Badge variant="outline" className="text-[11px]">
                             {report.cached
@@ -512,10 +513,10 @@ export function StatusDashboard({
 
                                         <Badge
                                             variant="outline"
-                                            className={`shrink-0 gap-1.5 ${meta.badgeClass}`}
+                                            className={`min-w-[7.5rem] gap-1.5 ${meta.badgeClass}`}
                                         >
                                             <span
-                                                className={`h-2 w-2 rounded-full ${meta.dotClass}`}
+                                                className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
                                             />
                                             {meta.label}
                                         </Badge>

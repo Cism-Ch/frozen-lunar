@@ -41,7 +41,7 @@ const quoteStatusSchema = z.object({
     clientName: z.string().min(1).max(200),
     email: z.string().email(),
     quoteId: z.string().min(1).max(100),
-    status: z.enum(["VALIDATED", "REJECTED"]),
+    status: z.enum(["VALIDATED", "REJECTED", "PENDING"]),
     amount: z.string().max(120).optional(),
     pickup: z.string().min(1).max(500),
     dropoff: z.string().min(1).max(500),
@@ -84,9 +84,7 @@ async function handler(req: NextRequest) {
                     source: payload.source,
                     summary: payload.summary,
                     details: payload.details,
-                    timestamp:
-                        payload.timestamp ||
-                        new Date().toISOString(),
+                    timestamp: payload.timestamp || new Date().toISOString(),
                 }),
             });
 
@@ -112,7 +110,9 @@ async function handler(req: NextRequest) {
                 subject:
                     payload.status === "VALIDATED"
                         ? `Devis #${payload.quoteId} validé — ${COMPANY_CONFIG.shortName}`
-                        : `Mise à jour de votre devis #${payload.quoteId} — ${COMPANY_CONFIG.shortName}`,
+                        : payload.status === "PENDING"
+                          ? `Devis #${payload.quoteId} remis en attente — ${COMPANY_CONFIG.shortName}`
+                          : `Mise à jour de votre devis #${payload.quoteId} — ${COMPANY_CONFIG.shortName}`,
                 react: QuoteStatusUpdateEmail({
                     clientName: payload.clientName,
                     quoteId: payload.quoteId,

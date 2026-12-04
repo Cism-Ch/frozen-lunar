@@ -3,6 +3,20 @@
   "freshnessWindowDays": 14,
   "entries": [
     {
+      "key": "rel-2026-12-s56-57",
+      "version": "1.16.0",
+      "sprint": "Sprints 56–57",
+      "publishedAt": "2026-12-04T10:07:00Z",
+      "category": "improvement",
+      "title": "Badges de Statut Uniformes & Emails Clients Invariants (Validé / Refusé / En attente)",
+      "summary": "Harmonisation responsive des badges de statut (hauteur/largeur uniformes, scaling fluide, zéro retour à la ligne) et automatisation complète des notifications email devis via notre template React Email invariant.",
+      "highlights": [
+        "Composant Badge (shadcn/ui) uniformisé : hauteur fixe, scaling fluide clamp(), whitespace-nowrap et largeurs homogènes sur tous les statuts (plus de retour sur 2 lignes pour « En attente »).",
+        "Envoi automatique du template officiel QuoteStatusUpdateEmail lors de toute décision admin (Validé, Refusé ou Remis en attente avec cause) avec persistance du statut réel de livraison.",
+        "Remplacement des 2 boutons de brouillon IA par la carte QuoteEmailDeliveryCard (statut réel Envoyé/Échec + renvoi en 1 clic) et modale de motif renforcée (cause obligatoire pour la remise en attente)."
+      ]
+    },
+    {
       "key": "rel-2026-12-s54",
       "version": "1.15.0",
       "sprint": "Sprint 54",

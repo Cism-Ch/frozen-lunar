@@ -55,7 +55,8 @@ const LABEL_META: Record<
     },
     SUGGESTION: {
         label: "Suggestion",
-        badgeClass: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400",
+        badgeClass:
+            "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400",
         icon: Lightbulb,
     },
     RECLAMATION: {
@@ -165,8 +166,12 @@ export function FeedbackAdminBoard({
     }, [items, selectedLabel, selectedStatus, selectedTag, search]);
 
     const newCount = items.filter((i) => i.status === "NEW").length;
-    const positiveCount = items.filter((i) => i.sentiment === "positive").length;
-    const negativeCount = items.filter((i) => i.sentiment === "negative").length;
+    const positiveCount = items.filter(
+        (i) => i.sentiment === "positive"
+    ).length;
+    const negativeCount = items.filter(
+        (i) => i.sentiment === "negative"
+    ).length;
 
     const handleStatusChange = async (
         id: string,
@@ -273,7 +278,9 @@ export function FeedbackAdminBoard({
                                     En étude
                                 </SelectItem>
                                 <SelectItem value="RESOLVED">Traité</SelectItem>
-                                <SelectItem value="ARCHIVED">Archivé</SelectItem>
+                                <SelectItem value="ARCHIVED">
+                                    Archivé
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -291,27 +298,27 @@ export function FeedbackAdminBoard({
                         >
                             Tous ({items.length})
                         </button>
-                        {(
-                            Object.keys(LABEL_META) as FeedbackLabelValue[]
-                        ).map((key) => {
-                            const count = items.filter(
-                                (i) => i.label === key
-                            ).length;
-                            return (
-                                <button
-                                    key={key}
-                                    type="button"
-                                    onClick={() => setSelectedLabel(key)}
-                                    className={`min-h-[36px] rounded-xl border px-3 py-1 text-xs font-semibold transition-all ${
-                                        selectedLabel === key
-                                            ? "border-primary bg-primary text-primary-foreground"
-                                            : "border-border bg-background hover:border-primary/40"
-                                    }`}
-                                >
-                                    {LABEL_META[key].label} ({count})
-                                </button>
-                            );
-                        })}
+                        {(Object.keys(LABEL_META) as FeedbackLabelValue[]).map(
+                            (key) => {
+                                const count = items.filter(
+                                    (i) => i.label === key
+                                ).length;
+                                return (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        onClick={() => setSelectedLabel(key)}
+                                        className={`min-h-[36px] rounded-xl border px-3 py-1 text-xs font-semibold transition-all ${
+                                            selectedLabel === key
+                                                ? "border-primary bg-primary text-primary-foreground"
+                                                : "border-border bg-background hover:border-primary/40"
+                                        }`}
+                                    >
+                                        {LABEL_META[key].label} ({count})
+                                    </button>
+                                );
+                            }
+                        )}
                     </div>
 
                     {/* Nuage de Tags contextuels */}
@@ -375,13 +382,13 @@ export function FeedbackAdminBoard({
                                         <div className="flex flex-wrap items-center gap-2">
                                             <Badge
                                                 variant="outline"
-                                                className={`gap-1 text-xs ${lMeta.badgeClass}`}
+                                                className={lMeta.badgeClass}
                                             >
-                                                <LabelIcon className="h-3 w-3" />
+                                                <LabelIcon />
                                                 {lMeta.label}
                                             </Badge>
                                             <Badge
-                                                className={`text-[11px] ${sMeta.badgeClass}`}
+                                                className={`min-w-[5.75rem] ${sMeta.badgeClass}`}
                                             >
                                                 {sMeta.label}
                                             </Badge>

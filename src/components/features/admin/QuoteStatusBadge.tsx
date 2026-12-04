@@ -39,16 +39,20 @@ export function QuoteStatusBadge({
     const isEnAttente =
         normalized === "En attente" || normalized.toUpperCase() === "PENDING";
 
+    const baseStatusClass =
+        "min-w-[6.75rem] font-medium tracking-wide shadow-2xs";
+
     if (isValide) {
         return (
             <Badge
                 variant="default"
                 className={cn(
-                    "bg-emerald-600 font-medium tracking-wide text-white shadow-2xs transition-colors hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700",
+                    baseStatusClass,
+                    "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700",
                     className
                 )}
             >
-                {showIcon && <CheckCircle className="mr-1 h-3 w-3 shrink-0" />}
+                {showIcon && <CheckCircle />}
                 Validé
             </Badge>
         );
@@ -59,11 +63,12 @@ export function QuoteStatusBadge({
             <Badge
                 variant="destructive"
                 className={cn(
-                    "bg-red-600 font-medium tracking-wide text-white shadow-2xs transition-colors hover:bg-red-700 dark:bg-red-700",
+                    baseStatusClass,
+                    "bg-red-600 text-white hover:bg-red-700 dark:bg-red-700",
                     className
                 )}
             >
-                {showIcon && <XCircle className="mr-1 h-3 w-3 shrink-0" />}
+                {showIcon && <XCircle />}
                 Refusé
             </Badge>
         );
@@ -74,11 +79,12 @@ export function QuoteStatusBadge({
             <Badge
                 variant="outline"
                 className={cn(
-                    "border-muted-foreground/30 bg-muted text-muted-foreground font-medium tracking-wide shadow-2xs",
+                    baseStatusClass,
+                    "border-muted-foreground/30 bg-muted text-muted-foreground",
                     className
                 )}
             >
-                {showIcon && <Ban className="mr-1 h-3 w-3 shrink-0" />}
+                {showIcon && <Ban />}
                 Annulé
             </Badge>
         );
@@ -89,11 +95,12 @@ export function QuoteStatusBadge({
             <Badge
                 variant="secondary"
                 className={cn(
-                    "border border-amber-500/20 bg-amber-500/10 font-medium tracking-wide text-amber-700 shadow-2xs transition-colors hover:bg-amber-500/20 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400",
+                    baseStatusClass,
+                    "border-amber-500/20 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400",
                     className
                 )}
             >
-                {showIcon && <Clock className="mr-1 h-3 w-3 shrink-0" />}
+                {showIcon && <Clock />}
                 En attente
             </Badge>
         );
@@ -103,7 +110,7 @@ export function QuoteStatusBadge({
     return (
         <Badge
             variant="outline"
-            className={cn("text-muted-foreground", className)}
+            className={cn(baseStatusClass, "text-muted-foreground", className)}
         >
             {status}
         </Badge>
