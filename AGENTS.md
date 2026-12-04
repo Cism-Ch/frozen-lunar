@@ -40,4 +40,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-Before answering technical, debugging, review, or architecture requests, load and follow `.agent/skills/cognitive-persona-arbiter/SKILL.md`.
+Before answering technical, debugging, review, or architecture requests, load and follow `.agents/skills/cognitive-persona-arbiter/SKILL.md`.
