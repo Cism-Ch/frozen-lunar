@@ -47,7 +47,7 @@ Règles:
 - Toujours en français
 - Guide vers le formulaire de devis pour les demandes de prix
 - Escalade vers un humain si client insatisfait ou demande complexe
-Services: transport de matériaux, containers, charpentes, machines industrielles.`,
+Services: transport de personnel et passagers (bus 64 places, minibus Coaster 30 places, navettes d'entreprise), matériaux, containers, charpentes, machines industrielles.`,
 
     // Welcome message
     welcomeMessage: {
@@ -118,6 +118,22 @@ export const CATEGORY_KEYWORDS: Record<QueryCategory, string[]> = {
         "acheminement",
         "trajet",
         "chauffeur",
+        "bus",
+        "autocar",
+        "minibus",
+        "coaster",
+        "navette",
+        "navettes",
+        "personnel",
+        "passager",
+        "passagers",
+        "employé",
+        "employés",
+        "séminaire",
+        "flotte",
+        "véhicule",
+        "vehicule",
+        "location",
         "transport",
         "dossier",
     ],

@@ -20,7 +20,12 @@ export type QuoteFlowStep =
     | "complete";
 
 export type ItemCategory =
-    "materials" | "container" | "machinery" | "structure" | "other";
+    | "materials"
+    | "container"
+    | "machinery"
+    | "structure"
+    | "passenger"
+    | "other";
 
 export interface QuoteFlowData {
     itemType: string;
@@ -289,6 +294,71 @@ export const CATEGORY_QUESTIONS: Record<ItemCategory, CategoryQuestion[]> = {
         },
     ],
 
+    passenger: [
+        {
+            id: "pass_count",
+            question: "Combien de passagers souhaitez-vous transporter ?",
+            field: "passengerCount",
+            type: "select",
+            options: [
+                { label: "Moins de 15 personnes", value: "<15" },
+                { label: "15 à 30 personnes (Coaster)", value: "15-30" },
+                { label: "31 à 64 personnes (Bus 64 places)", value: "31-64" },
+                { label: "Plus de 64 personnes (plusieurs bus)", value: ">64" },
+            ],
+        },
+        {
+            id: "pass_vehicle",
+            question: "Quel type de véhicule préférez-vous ?",
+            field: "passengerVehiclePreference",
+            type: "select",
+            options: [
+                { label: "Bus 64 places Grand Tourisme", value: "bus_64" },
+                { label: "Minibus Coaster 30 places", value: "coaster_30" },
+                { label: "Pick-up 4x4 / Utilitaire équipe", value: "utility" },
+                { label: "À recommander par HBC", value: "recommander" },
+            ],
+        },
+        {
+            id: "pass_trip",
+            question: "Quel type de trajet prévoyez-vous ?",
+            field: "tripType",
+            type: "select",
+            options: [
+                { label: "Aller simple", value: "aller_simple" },
+                { label: "Aller-retour même journée", value: "aller_retour" },
+                {
+                    label: "Navette quotidienne d'entreprise / chantier",
+                    value: "navette_quotidienne",
+                },
+                { label: "Circuit / Séminaire multi-jours", value: "multi_jours" },
+            ],
+        },
+        {
+            id: "pass_duration",
+            question: "Quelle est la durée estimée de mise à disposition ?",
+            field: "serviceDuration",
+            type: "select",
+            options: [
+                { label: "Demi-journée / Transfert", value: "demi_journee" },
+                { label: "1 journée complète", value: "1_jour" },
+                { label: "2 à 5 jours", value: "2_5_jours" },
+                { label: "Contrat mensuel / longue durée", value: "mensuel" },
+            ],
+        },
+        {
+            id: "pass_urgency",
+            question: "Quel est le niveau d'urgence de votre demande ?",
+            field: "urgency",
+            type: "select",
+            options: [
+                { label: "Standard (sous 1 semaine)", value: "standard" },
+                { label: "Urgent (48-72h)", value: "urgent" },
+                { label: "Très urgent (< 24h)", value: "very_urgent" },
+            ],
+        },
+    ],
+
     other: [
         {
             id: "other_desc",
@@ -344,6 +414,7 @@ export const CATEGORY_QUESTIONS: Record<ItemCategory, CategoryQuestion[]> = {
 // ============================================
 
 export const ITEM_TYPE_CATEGORIES: Record<string, ItemCategory> = {
+    "Transport de personnel / Passagers": "passenger",
     "Matériaux de construction": "materials",
     Container: "container",
     "Machine industrielle": "machinery",
@@ -352,6 +423,10 @@ export const ITEM_TYPE_CATEGORIES: Record<string, ItemCategory> = {
 };
 
 export const ITEM_TYPE_OPTIONS = [
+    {
+        label: "Transport de personnel / Passagers",
+        value: "Transport de personnel / Passagers",
+    },
     {
         label: "Matériaux de construction",
         value: "Matériaux de construction",
@@ -414,7 +489,7 @@ export function startQuoteFlow(): QuoteFlowState {
 export function getStepMessage(state: QuoteFlowState): string {
     switch (state.currentStep) {
         case "itemType":
-            return "Commençons votre demande de devis. Quel type de marchandise souhaitez-vous transporter ?";
+            return "Commençons votre demande de devis. Quel type de transport souhaitez-vous organiser (marchandise, engin ou transport de personnel / passagers) ?";
 
         case "pickup":
             return "Indiquez le lieu de chargement (départ) à l'aide de la recherche, du GPS ou de la carte ci-dessous.";
@@ -440,7 +515,11 @@ export function getStepMessage(state: QuoteFlowState): string {
             if (question) {
                 const current = state.currentQuestionIndex + 1;
                 const total = state.categoryQuestions.length;
-                return `Détails de votre chargement (${current}/${total}) : ${question.question}`;
+                const prefix =
+                    state.data.itemCategory === "passenger"
+                        ? "Détails de votre transport de passagers"
+                        : "Détails de votre chargement";
+                return `${prefix} (${current}/${total}) : ${question.question}`;
             }
             return "";
 
@@ -486,6 +565,13 @@ export function formatQuoteSummary(data: Partial<QuoteFlowData>): string {
                 lines.push(`- Taille : ${info.containerSize}`);
             if (info.containerType)
                 lines.push(`- Type : ${info.containerType}`);
+            if (info.passengerCount)
+                lines.push(`- Passagers : ${info.passengerCount}`);
+            if (info.passengerVehiclePreference)
+                lines.push(`- Véhicule souhaité : ${info.passengerVehiclePreference}`);
+            if (info.tripType) lines.push(`- Type de trajet : ${info.tripType}`);
+            if (info.serviceDuration)
+                lines.push(`- Durée : ${info.serviceDuration}`);
         }
     }
 
@@ -603,8 +689,16 @@ export function processFlowAnswer(
     const newState = { ...state, data: { ...state.data } };
 
     switch (state.currentStep) {
-        case "itemType":
-            const category = ITEM_TYPE_CATEGORIES[answer] || "other";
+        case "itemType": {
+            let category: ItemCategory = ITEM_TYPE_CATEGORIES[answer] || "other";
+            if (
+                category === "other" &&
+                /\b(bus|autocar|minibus|coaster|navette|personnel|passager|passagers|employ[eé]s?)\b/i.test(
+                    lowerAnswer
+                )
+            ) {
+                category = "passenger";
+            }
             newState.data.itemType = answer;
             newState.data.itemCategory = category;
             newState.data.supplementaryInfo = { category };
@@ -612,6 +706,7 @@ export function processFlowAnswer(
             // Move directly to pickup, skip specific questions for now
             newState.currentStep = "pickup";
             break;
+        }
 
         case "pickup":
             if (trimmedAnswer.length < 5) {

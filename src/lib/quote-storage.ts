@@ -56,7 +56,13 @@ export interface QuoteStatusEmailDelivery {
 }
 
 export interface QuoteSupplementaryInfo {
-    category: "materials" | "container" | "machinery" | "structure" | "other";
+    category:
+        | "materials"
+        | "container"
+        | "machinery"
+        | "structure"
+        | "passenger"
+        | "other";
     // Matériaux
     materialType?: string;
     weight?: string;
@@ -75,6 +81,11 @@ export interface QuoteSupplementaryInfo {
     // Charpente
     structureType?: string;
     length?: string;
+    // Transport de personnel & passagers
+    passengerCount?: string;
+    passengerVehiclePreference?: string;
+    tripType?: string;
+    serviceDuration?: string;
     // Commun
     specialRequirements?: string;
     accessInfo?: string;

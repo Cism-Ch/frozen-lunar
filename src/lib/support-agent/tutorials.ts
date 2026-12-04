@@ -148,6 +148,13 @@ export const TUTORIALS: Record<string, Tutorial> = {
                     "Engins de chantier, machines-outils, équipements lourds. Transport sécurisé avec arrimage professionnel.",
                 tip: "Pour les charges exceptionnelles, nous organisons les autorisations préfectorales.",
             },
+            {
+                order: 5,
+                title: "Transport de personnel & passagers",
+                content:
+                    "Mise à disposition de Bus 64 places Grand Tourisme et Minibus Coaster 30 places climatisés avec chauffeur pour navettes d'entreprise, équipes de chantier, séminaires, transferts aéroport et trajets interurbains.",
+                tip: "Consultez la disponibilité en direct sur la page /flotte.",
+            },
         ],
         relatedActions: ["show_services", "quote_form"],
     },

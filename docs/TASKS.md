@@ -11,7 +11,8 @@
 +-------------------------+  +-------------------------+  +-------------------------+
 | [>] IN PROGRESS         |  |  [?] ROADMAP            |  |       [X] ARCHIVES      |
 +-------------------------+  +-------------------------+  +-------------------------+
-|                         |  |                         |  | [x] SP 01..44 (Archived)|
+|                         |  |                         |  | [x] SP 01..45 (Archived)|
+|                         |  |                         |  | [x] TASK-SUP-05..06     |
 |                         |  |                         |  | [x] TASK-COP-01..04     |
 |                         |  |                         |  | [x] TASK-UX-01..03      |
 |                         |  |                         |  | [x] TASK-DB-07..09      |
@@ -33,6 +34,18 @@
 |                         |  |                         |  | [x] TASK-QFLOW-01..03   |
 +-------------------------+  +-------------------------+  +-------------------------+
 ```
+
+---
+
+## Completed Sprint 60: Support AI Passenger & Staff Transport Knowledge + Guided Quote Branch
+
+- [x] **`TASK-SUP-05` - Add Staff & Passenger Transport (Bus 64 / Coaster 30) to Support AI Knowledge, Keywords & Tutorials**
+  - **Target files:** `src/lib/support-agent/knowledge.ts`, `src/lib/support-agent/config.ts`, `src/lib/support-agent/tutorials.ts`
+  - **Criteria:** [x] Documented passenger/staff transport fleet (Bus 64 places, Minibus Coaster 30 places, utility vehicles, `/flotte`) in SSOT `HBC_KNOWLEDGE_BASE`, added keywords so Robot mode recognizes bus/minibus/navette/passager queries, and updated `services-overview` tutorial.
+
+- [x] **`TASK-SUP-06` - Add Dedicated `passenger` Branch to Guided Chat Quote Flow, Zod Schema & Unit Tests**
+  - **Target files:** `src/lib/quote-storage.ts`, `src/app/actions/quote-management.ts`, `src/lib/support-agent/quote-flow.ts`, `tests/unit/quote-flow-ux.test.ts`
+  - **Criteria:** [x] Added `"passenger"` category + 5 passenger-specific questions (headcount, vehicle, trip type, duration, urgency) in `quote-flow.ts`, aligned `QuoteSupplementaryInfo` & Zod `supplementaryInfoSchema`, passed `14/14` unit tests, `typecheck`, `lint`, `security_audit`, `--sprint-gate`, and `ship-integrity-gate`.
 
 ---
 
@@ -216,20 +229,4 @@
 
 ---
 
-## Completed Sprint 45: Notification Settings Enforcement, JSON Changelog, What's New & Settings UI
-
-- [x] **`TASK-NOTIF-01` - Enforce Notification Preferences & Wire System Update Alerts**
-  - **Target files:** `src/app/actions/notification-management.ts`, `src/app/actions/quote-management.ts`, `src/lib/health-check.ts`, `tests/unit/changelog-notifications.test.ts`
-  - **Criteria:** [x] Read `SystemSettings` (`notifyNewQuoteEmail`, `notifySystemUpdates`) in admin notifications, quote admin emails, and critical outage alerts; exposed `whatsNew` state + `acknowledgeChangelogUpdateAction` backed by `AdminNotificationRead`.
-
-- [x] **`TASK-NOTIF-02` - Keyed JSON Changelog, `/admin/changelog` Page & Header `!` What's New Modal**
-  - **Target files:** `src/data/changelog.json`, `src/lib/changelog.ts`, `src/components/features/admin/AdminWhatsNew.tsx`, `src/components/features/admin/ChangelogViewer.tsx`, `src/app/admin/changelog/page.tsx`, `src/app/admin/layout.tsx`, `src/components/features/admin/SidebarContent.tsx`
-  - **Criteria:** [x] Created keyed JSON changelog distilled from sprint history; rendered `/admin/changelog` with filters/search; displayed header `!` indicator with "What's New" tooltip during 14-day freshness window and interactive update modal linked to `notifySystemUpdates`.
-
-- [x] **`TASK-SET-01` - Redesign Admin Settings Interface (`/admin/settings`)**
-  - **Target files:** `src/app/admin/settings/components/SettingsClient.tsx`
-  - **Criteria:** [x] Upgraded Settings UI styling (executive header banner, clean pill tabs, `?tab=` deep-link support, Active/Inactive status pills on toggles, updated AI model labels, direct link to `/admin/changelog`) and verified with `vitest` (`4/4`), `pnpm next build` (`36/36`), and RSI eval (`100/100` PASS).
-
----
-
-> Sprints 32–44 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).
+> Sprints 32–45 archived (`docs/archive/tasks/SPRINT_32_37_ARCHIVE.md` + Kanban).

@@ -93,7 +93,14 @@ const addQuoteNoteSchema = z.object({
 
 const supplementaryInfoSchema = z.object({
     category: z
-        .enum(["materials", "container", "machinery", "structure", "other"])
+        .enum([
+            "materials",
+            "container",
+            "machinery",
+            "structure",
+            "passenger",
+            "other",
+        ])
         .optional(),
     // Materials
     materialType: z.string().optional(),
@@ -113,6 +120,11 @@ const supplementaryInfoSchema = z.object({
     // Structure
     structureType: z.string().optional(),
     length: z.string().optional(),
+    // Passenger & Staff Transport
+    passengerCount: z.string().max(120).optional(),
+    passengerVehiclePreference: z.string().max(120).optional(),
+    tripType: z.string().max(120).optional(),
+    serviceDuration: z.string().max(120).optional(),
     // Common
     specialRequirements: z.string().optional(),
     accessInfo: z.string().optional(),
