@@ -120,8 +120,7 @@ export async function checkRateLimit(
         options.cooldownStepsSeconds && options.cooldownStepsSeconds.length > 0
             ? options.cooldownStepsSeconds
             : DEFAULT_COOLDOWN_STEPS;
-    const banAfterStrikes =
-        options.dailyBanAfterStrikes ?? DEFAULT_BAN_STRIKES;
+    const banAfterStrikes = options.dailyBanAfterStrikes ?? DEFAULT_BAN_STRIKES;
     const banSeconds = options.dailyBanSeconds ?? DEFAULT_BAN_SECONDS;
 
     const base = `rl:${options.scope}:${id}`;
@@ -220,10 +219,7 @@ export async function checkRateLimit(
                     };
                 }
 
-                const stepIdx = Math.min(
-                    strikes - 1,
-                    cooldownSteps.length - 1
-                );
+                const stepIdx = Math.min(strikes - 1, cooldownSteps.length - 1);
                 const cdDuration = cooldownSteps[stepIdx] ?? 120;
                 await redis.set(cooldownKey, "1", { ex: cdDuration });
                 return {
@@ -346,7 +342,9 @@ export interface ActiveRateLimitBan {
     source: "redis" | "memory";
 }
 
-function parseBanKey(key: string): { scope: string; identifier: string } | null {
+function parseBanKey(
+    key: string
+): { scope: string; identifier: string } | null {
     if (!key.startsWith("rl:") || !key.endsWith(":ban")) return null;
     const inner = key.slice(3, -4); // retire "rl:" et ":ban"
     const sep = inner.indexOf(":");
@@ -384,7 +382,9 @@ export async function listActiveRateLimitBans(
                     });
                 }
             }
-            return results.sort((a, b) => b.remainingSeconds - a.remainingSeconds);
+            return results.sort(
+                (a, b) => b.remainingSeconds - a.remainingSeconds
+            );
         } catch (error: unknown) {
             logger.warn("listActiveRateLimitBans Redis error", {
                 error: error instanceof Error ? error.message : String(error),

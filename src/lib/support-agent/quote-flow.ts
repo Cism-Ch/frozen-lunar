@@ -331,7 +331,10 @@ export const CATEGORY_QUESTIONS: Record<ItemCategory, CategoryQuestion[]> = {
                     label: "Navette quotidienne d'entreprise / chantier",
                     value: "navette_quotidienne",
                 },
-                { label: "Circuit / Séminaire multi-jours", value: "multi_jours" },
+                {
+                    label: "Circuit / Séminaire multi-jours",
+                    value: "multi_jours",
+                },
             ],
         },
         {
@@ -555,7 +558,8 @@ export function formatQuoteSummary(data: Partial<QuoteFlowData>): string {
         if (relevantKeys.length > 0) {
             lines.push("Détails techniques :");
             if (info.weight) lines.push(`- Poids : ${info.weight}`);
-            if (info.dimensions) lines.push(`- Dimensions : ${info.dimensions}`);
+            if (info.dimensions)
+                lines.push(`- Dimensions : ${info.dimensions}`);
             if (info.accessInfo) lines.push(`- Accès : ${info.accessInfo}`);
             if (info.specialRequirements)
                 lines.push(`- Précisions : ${info.specialRequirements}`);
@@ -568,8 +572,11 @@ export function formatQuoteSummary(data: Partial<QuoteFlowData>): string {
             if (info.passengerCount)
                 lines.push(`- Passagers : ${info.passengerCount}`);
             if (info.passengerVehiclePreference)
-                lines.push(`- Véhicule souhaité : ${info.passengerVehiclePreference}`);
-            if (info.tripType) lines.push(`- Type de trajet : ${info.tripType}`);
+                lines.push(
+                    `- Véhicule souhaité : ${info.passengerVehiclePreference}`
+                );
+            if (info.tripType)
+                lines.push(`- Type de trajet : ${info.tripType}`);
             if (info.serviceDuration)
                 lines.push(`- Durée : ${info.serviceDuration}`);
         }
@@ -690,7 +697,8 @@ export function processFlowAnswer(
 
     switch (state.currentStep) {
         case "itemType": {
-            let category: ItemCategory = ITEM_TYPE_CATEGORIES[answer] || "other";
+            let category: ItemCategory =
+                ITEM_TYPE_CATEGORIES[answer] || "other";
             if (
                 category === "other" &&
                 /\b(bus|autocar|minibus|coaster|navette|personnel|passager|passagers|employ[eé]s?)\b/i.test(

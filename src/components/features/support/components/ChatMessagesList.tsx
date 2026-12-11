@@ -273,17 +273,32 @@ function QuoteSummaryCard({ data }: { data: Partial<QuoteFlowData> }) {
     const technicalRows: Array<{ label: string; value: string }> = [];
     if (info) {
         if (info.materialType)
-            technicalRows.push({ label: "Matériau", value: String(info.materialType) });
+            technicalRows.push({
+                label: "Matériau",
+                value: String(info.materialType),
+            });
         if (info.containerSize)
-            technicalRows.push({ label: "Taille", value: String(info.containerSize) });
+            technicalRows.push({
+                label: "Taille",
+                value: String(info.containerSize),
+            });
         if (info.containerType)
-            technicalRows.push({ label: "Type", value: String(info.containerType) });
+            technicalRows.push({
+                label: "Type",
+                value: String(info.containerType),
+            });
         if (info.weight)
             technicalRows.push({ label: "Poids", value: String(info.weight) });
         if (info.dimensions)
-            technicalRows.push({ label: "Dimensions", value: String(info.dimensions) });
+            technicalRows.push({
+                label: "Dimensions",
+                value: String(info.dimensions),
+            });
         if (info.accessInfo)
-            technicalRows.push({ label: "Accès", value: String(info.accessInfo) });
+            technicalRows.push({
+                label: "Accès",
+                value: String(info.accessInfo),
+            });
         if (info.specialRequirements)
             technicalRows.push({
                 label: "Précisions",

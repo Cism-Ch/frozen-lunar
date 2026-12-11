@@ -78,8 +78,12 @@ describe("Sprint 28 — Quote Workspace & Pricing Studio", () => {
         expect(await parseEstimatedAmountFcfa("1 200 000 FCFA HT")).toBe(
             1_200_000
         );
-        expect(await parseEstimatedAmountFcfa("1.250.000 FCFA")).toBe(1_250_000);
-        expect(await parseEstimatedAmountFcfa("1,350,000 FCFA")).toBe(1_350_000);
+        expect(await parseEstimatedAmountFcfa("1.250.000 FCFA")).toBe(
+            1_250_000
+        );
+        expect(await parseEstimatedAmountFcfa("1,350,000 FCFA")).toBe(
+            1_350_000
+        );
         expect(
             await parseEstimatedAmountFcfa("450 000 - 550 000 FCFA HT")
         ).toBe(500_000);

@@ -1,11 +1,7 @@
 import rawChangelog from "@/data/changelog.json";
 
 export type ChangelogCategory =
-    | "feature"
-    | "security"
-    | "performance"
-    | "improvement"
-    | "fix";
+    "feature" | "security" | "performance" | "improvement" | "fix";
 
 export interface ChangelogEntry {
     key: string;

@@ -72,7 +72,9 @@ describe("Sprint 43: Human-First Support Agent & Anti-Hallucination Tracking", (
     });
 
     it("never fabricates a fake tracking status in Robot Mode for an unverified HBC reference", async () => {
-        const res = await generateMockResponse("Où en est mon colis HBC-999999 ?");
+        const res = await generateMockResponse(
+            "Où en est mon colis HBC-999999 ?"
+        );
         expect(res.message.toLowerCase()).not.toContain("convoi planifié");
         expect(res.message.toLowerCase()).toContain("email");
         expect(res.message.toLowerCase()).toContain("téléphone");

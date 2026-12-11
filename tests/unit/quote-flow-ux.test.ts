@@ -9,8 +9,7 @@ import {
 import { buildCompliantSupportSystemPrompt } from "@/lib/support-agent/knowledge";
 import { isOffTopicForRobot } from "@/lib/support-agent/mock-responses";
 
-const EMOJI_REGEX =
-    /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u;
+const EMOJI_REGEX = /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u;
 
 describe("Sprint 49: Guided Quote Flow UX (Zero Emoji/Stars & Profile Autofill)", () => {
     it("contains zero raw emojis and zero literal markdown stars across step messages and summary", () => {

@@ -184,10 +184,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
     );
 
     const kycClients = useMemo(
-        () =>
-            clientAccounts.filter(
-                (u) => u.kyc && u.kyc.documents.length > 0
-            ),
+        () => clientAccounts.filter((u) => u.kyc && u.kyc.documents.length > 0),
         [clientAccounts]
     );
 
@@ -259,10 +256,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
     };
 
     const handleToggleVerified = async (u: ManagedUserItem) => {
-        const res = await toggleUserEmailVerifiedAction(
-            u.id,
-            !u.emailVerified
-        );
+        const res = await toggleUserEmailVerifiedAction(u.id, !u.emailVerified);
         if (res.success) {
             toast.success(res.message);
         } else {

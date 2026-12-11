@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("next/headers", () => ({
-    headers: vi.fn().mockResolvedValue(
-        new Headers({ "x-forwarded-for": "198.51.100.42" })
-    ),
+    headers: vi
+        .fn()
+        .mockResolvedValue(new Headers({ "x-forwarded-for": "198.51.100.42" })),
 }));
 
 vi.mock("@/lib/redis", () => ({

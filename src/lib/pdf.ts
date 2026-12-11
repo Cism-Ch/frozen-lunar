@@ -50,11 +50,7 @@ export class PdfService {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(10);
         doc.setTextColor(15, 23, 42);
-        doc.text(
-            sanitizePdfText(`Client : ${data.clientName}`),
-            marginX,
-            40
-        );
+        doc.text(sanitizePdfText(`Client : ${data.clientName}`), marginX, 40);
 
         autoTable(doc, {
             startY: 48,

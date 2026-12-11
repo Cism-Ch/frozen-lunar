@@ -22,8 +22,7 @@ export default function CGVPage() {
                             Conditions Générales de Vente et de Transport
                         </h1>
                         <p className="text-muted-foreground text-lg">
-                            Dernière mise à jour :{" "}
-                            {new Date().toLocaleDateString("fr-FR")}
+                            Dernière mise à jour : Décembre 2026
                         </p>
                     </div>
                 </SectionContainer>
@@ -34,15 +33,16 @@ export default function CGVPage() {
                         <CardContent className="prose prose-neutral dark:prose-invert max-w-none space-y-8 p-8 md:p-12">
                             <section>
                                 <h2 className="text-primary mb-3 text-2xl font-bold">
-                                    Article 1 - Objet et Champ d&apos;application
+                                    Article 1 - Objet et Champ
+                                    d&apos;application
                                 </h2>
                                 <p className="text-muted-foreground leading-relaxed">
                                     Les présentes Conditions Générales de Vente
                                     et de Transport (CGV) régissent
-                                    l&apos;ensemble des prestations de
-                                    transport routier de marchandises, levage,
-                                    convoi exceptionnel et logistique de
-                                    personnel conclues entre{" "}
+                                    l&apos;ensemble des prestations de transport
+                                    routier de marchandises, levage, convoi
+                                    exceptionnel et logistique de personnel
+                                    conclues entre{" "}
                                     <strong>{COMPANY_CONFIG.legalName}</strong>{" "}
                                     ({COMPANY_CONFIG.shortName}) et ses clients
                                     professionnels ou particuliers sur le
@@ -67,15 +67,15 @@ export default function CGVPage() {
                                     le devis établi. Toute estimation indicative
                                     fournie instantanément par l&apos;assistant
                                     virtuel ou le simulateur en ligne revêt un
-                                    caractère purement informatif et ne constitue
-                                    pas une offre contractuelle ferme. Seul un
-                                    devis formel validé par la direction
+                                    caractère purement informatif et ne
+                                    constitue pas une offre contractuelle ferme.
+                                    Seul un devis formel validé par la direction
                                     d&apos;exploitation de{" "}
                                     {COMPANY_CONFIG.shortName} engage la
-                                    société, hors frais additionnels
-                                    imprévus (droits portuaires, formalités
-                                    douanières, escortes ou autorisations de
-                                    convoi exceptionnel).
+                                    société, hors frais additionnels imprévus
+                                    (droits portuaires, formalités douanières,
+                                    escortes ou autorisations de convoi
+                                    exceptionnel).
                                 </p>
                             </section>
 
@@ -94,10 +94,10 @@ export default function CGVPage() {
                                 </p>
                                 <ul className="text-muted-foreground list-disc space-y-2 pl-6">
                                     <li>
-                                        Le client garantit l&apos;exactitude
-                                        des informations déclarées : nature,
-                                        poids brut, dimensions hors-tout, centre
-                                        de gravité et caractère éventuellement
+                                        Le client garantit l&apos;exactitude des
+                                        informations déclarées : nature, poids
+                                        brut, dimensions hors-tout, centre de
+                                        gravité et caractère éventuellement
                                         dangereux ou réglementé de la cargaison.
                                     </li>
                                     <li>
@@ -131,8 +131,8 @@ export default function CGVPage() {
                                         Money, MTN MoMo, Wave, Moov Money)
                                     </li>
                                     <li>
-                                        Chèque d&apos;entreprise certifié libellé
-                                        à l&apos;ordre de{" "}
+                                        Chèque d&apos;entreprise certifié
+                                        libellé à l&apos;ordre de{" "}
                                         {COMPANY_CONFIG.legalName}
                                     </li>
                                 </ul>
@@ -146,14 +146,13 @@ export default function CGVPage() {
                                 <p className="text-muted-foreground leading-relaxed">
                                     Les délais d&apos;acheminement sont
                                     communiqués à titre indicatif en tenant
-                                    compte des contraintes routières,
-                                    portuaires et réglementaires (postes de
-                                    pesage UEMOA). Une franchise
-                                    d&apos;attente de deux (2) heures est
-                                    accordée au chargement et au déchargement ;
-                                    au-delà, toute immobilisation du véhicule ou
-                                    de l&apos;engin imputable au client entraîne
-                                    la facturation de frais
+                                    compte des contraintes routières, portuaires
+                                    et réglementaires (postes de pesage UEMOA).
+                                    Une franchise d&apos;attente de deux (2)
+                                    heures est accordée au chargement et au
+                                    déchargement ; au-delà, toute immobilisation
+                                    du véhicule ou de l&apos;engin imputable au
+                                    client entraîne la facturation de frais
                                     d&apos;immobilisation selon le barème
                                     journalier du matériel mobilisé.
                                 </p>
@@ -169,9 +168,9 @@ export default function CGVPage() {
                                     d&apos;une assurance Responsabilité Civile
                                     Professionnelle et Transporteur conforme aux
                                     dispositions de l&apos;AUCTMR. La
-                                    responsabilité du transporteur pour perte
-                                    ou avarie est plafonnée selon les seuils
-                                    légaux de l&apos;Acte Uniforme OHADA, sauf
+                                    responsabilité du transporteur pour perte ou
+                                    avarie est plafonnée selon les seuils légaux
+                                    de l&apos;Acte Uniforme OHADA, sauf
                                     déclaration de valeur préalable et
                                     souscription par le client d&apos;une
                                     assurance facultés ad valorem sur la
@@ -206,7 +205,10 @@ export default function CGVPage() {
                                 <p className="text-muted-foreground leading-relaxed">
                                     Les données collectées sont traitées
                                     conformément à la{" "}
-                                    {COMPANY_CONFIG.compliance.dataProtectionLaw}{" "}
+                                    {
+                                        COMPANY_CONFIG.compliance
+                                            .dataProtectionLaw
+                                    }{" "}
                                     sous le contrôle de l&apos;
                                     {
                                         COMPANY_CONFIG.compliance

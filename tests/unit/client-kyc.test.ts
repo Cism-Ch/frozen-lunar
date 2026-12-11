@@ -10,7 +10,10 @@ import {
 describe("Client KYC Domain Logic (Sprint 37)", () => {
     it("reads legacy address arrays and enriched address+kyc envelopes cleanly", () => {
         const legacy = parseProfileStorage([
-            { label: "Dépôt Vridi", address: "Zone Industrielle Vridi, Abidjan" },
+            {
+                label: "Dépôt Vridi",
+                address: "Zone Industrielle Vridi, Abidjan",
+            },
         ]);
         expect(legacy.addresses).toHaveLength(1);
         expect(legacy.kyc.documents).toHaveLength(0);

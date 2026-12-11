@@ -91,9 +91,9 @@
     /* Neo-Tech Light Mode */
     --background: hsl(0 0% 100%);
     /* Pure white */
-    --background-subtle: #F2F5F7;
+    --background-subtle: #f2f5f7;
     /* Crisp off-white canvas for Hero & soft sections */
-    --background-muted: #EAF0F4;
+    --background-muted: #eaf0f4;
     /* Soft cool tint */
     --foreground: hsl(0 0% 9%);
     /* Dark text */
@@ -110,12 +110,12 @@
 
     /* Industrial Orange Primary (#FF6600) + Vibrant Variant (#FF7C24) */
     --primary: hsl(24 100% 50%);
-    --primary-accent: #FF7C24;
+    --primary-accent: #ff7c24;
     --primary-foreground: hsl(0 0% 100%);
 
     /* Deep Navy Secondary (#001F3D) + Light-Mode Steel Blue (#6081A0) */
-    --secondary: #001F3D;
-    --secondary-steel: #6081A0;
+    --secondary: #001f3d;
+    --secondary-steel: #6081a0;
     --secondary-foreground: hsl(0 0% 100%);
 
     --muted: hsl(0 0% 96%);
@@ -174,12 +174,12 @@
 
     /* Industrial Orange Primary (#FF6600) + Vibrant Variant (#FF7C24) */
     --primary: hsl(24 100% 50%);
-    --primary-accent: #FF7C24;
+    --primary-accent: #ff7c24;
     --primary-foreground: hsl(0 0% 100%);
 
     /* Deep Navy Secondary (#001F3D) + Dark-Mode Ice Steel Blue (#92A9BE) */
-    --secondary: #001F3D;
-    --secondary-steel: #92A9BE;
+    --secondary: #001f3d;
+    --secondary-steel: #92a9be;
     --secondary-foreground: hsl(0 0% 100%);
 
     --muted: hsl(0 0% 14%);

@@ -161,11 +161,11 @@
 
 ## Ce Qui Reste à Faire (Reel Restant) 🎯
 
-| Feature / Tâche                                    | Priorité | Description / Dépendance                                               |
-| -------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
-| **TASK-003** : Monitoring d'erreurs Sentry         | P2       | Intégration SDK Sentry Next.js pour capturer les exceptions de prod    |
-| **TASK-015** : Intégration passerelle de paiement  | P3       | Paiement d'acomptes en ligne (Stripe / agrégateur régional)            |
-| **TASK-016** : Analytics de navigation respectueux | P3       | Vercel Analytics ou Plausible sans cookies intrusifs                   |
+| Feature / Tâche                                    | Priorité | Description / Dépendance                                            |
+| -------------------------------------------------- | -------- | ------------------------------------------------------------------- |
+| **TASK-003** : Monitoring d'erreurs Sentry         | P2       | Intégration SDK Sentry Next.js pour capturer les exceptions de prod |
+| **TASK-015** : Intégration passerelle de paiement  | P3       | Paiement d'acomptes en ligne (Stripe / agrégateur régional)         |
+| **TASK-016** : Analytics de navigation respectueux | P3       | Vercel Analytics ou Plausible sans cookies intrusifs                |
 
 ---
 

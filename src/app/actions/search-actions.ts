@@ -110,7 +110,8 @@ const STATIC_NAVIGATION_ROUTES: SearchNavigationItem[] = [
     {
         id: "nav-assistant",
         title: "Copilote IA Admin",
-        description: "Assistant intelligent pour consulter et piloter l'activité",
+        description:
+            "Assistant intelligent pour consulter et piloter l'activité",
         href: "/admin/assistant",
         category: "Général",
         icon: "dashboard",

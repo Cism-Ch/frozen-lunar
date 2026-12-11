@@ -219,9 +219,7 @@ export function OrderChat({ quoteId, viewerRole }: OrderChatProps) {
     const handleToggleTakeover = async () => {
         if (!thread) return;
         const nextMode =
-            thread.status === "HUMAN_TAKEOVER"
-                ? "AI_ACTIVE"
-                : "HUMAN_TAKEOVER";
+            thread.status === "HUMAN_TAKEOVER" ? "AI_ACTIVE" : "HUMAN_TAKEOVER";
 
         setToggling(true);
         try {

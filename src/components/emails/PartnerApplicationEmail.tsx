@@ -59,8 +59,8 @@ export const PartnerApplicationEmail = ({
                             <Text style={paragraph}>
                                 Nous avons bien reçu la candidature de{" "}
                                 <strong>{companyName}</strong>. Notre équipe
-                                conformité & exploitation examine actuellement vos
-                                documents et capacités matérielles, et
+                                conformité & exploitation examine actuellement
+                                vos documents et capacités matérielles, et
                                 reviendra vers vous sous 48h ouvrées.
                             </Text>
                         )}

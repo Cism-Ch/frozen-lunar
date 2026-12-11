@@ -285,7 +285,10 @@ export function UserAccountMenu({
                     </button>
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
+                <DropdownMenuContent
+                    align="end"
+                    className="w-60 rounded-xl p-1.5"
+                >
                     <DropdownMenuLabel className="px-2.5 py-2 font-normal">
                         <div className="flex flex-col space-y-1">
                             <div className="flex items-center justify-between gap-2">
@@ -305,13 +308,19 @@ export function UserAccountMenu({
 
                     <DropdownMenuSeparator />
 
-                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
+                    <DropdownMenuItem
+                        asChild
+                        className="cursor-pointer rounded-lg"
+                    >
                         <Link href="/espace-client?tab=profile">
                             <Settings className="mr-2 h-4 w-4" />
                             Mon Profil & Paramètres
                         </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
+                    <DropdownMenuItem
+                        asChild
+                        className="cursor-pointer rounded-lg"
+                    >
                         <Link href="/espace-client?tab=quotes">
                             <FileText className="mr-2 h-4 w-4" />
                             Mes Devis & Suivi

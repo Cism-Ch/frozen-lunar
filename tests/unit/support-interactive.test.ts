@@ -20,9 +20,9 @@ describe("Sprint 29 — PDF Template Hygiene & Interactive Support Flows", () =>
 
     describe("PDF Template Sanitization & Buffer Generation", () => {
         it("sanitizes Unicode narrow no-break spaces and typographic chars for Helvetica", () => {
-            expect(sanitizePdfText("1\u202F450\u00A0000 FCFA — 2× Camion")).toBe(
-                "1 450 000 FCFA - 2x Camion"
-            );
+            expect(
+                sanitizePdfText("1\u202F450\u00A0000 FCFA — 2× Camion")
+            ).toBe("1 450 000 FCFA - 2x Camion");
             expect(formatPdfFcfa(1250000)).toBe("1 250 000 FCFA");
             expect(formatPdfFcfa(1250000)).not.toMatch(/[\u00A0\u202F]/);
         });
@@ -30,7 +30,8 @@ describe("Sprint 29 — PDF Template Hygiene & Interactive Support Flows", () =>
         it("generates a valid server-side PDF buffer with multi-line descriptions", async () => {
             const buffer = await PdfService.generateQuotePdf({
                 id: "HBC-2026-9001",
-                clientName: "Société Ivoirienne de Travaux Publics & Logistique",
+                clientName:
+                    "Société Ivoirienne de Travaux Publics & Logistique",
                 date: "24/11/2026",
                 items: [
                     {
@@ -53,7 +54,7 @@ describe("Sprint 29 — PDF Template Hygiene & Interactive Support Flows", () =>
             let state = startQuoteFlow();
             expect(state.isActive).toBe(true);
             expect(state.currentStep).toBe("itemType");
-            expect(getStepMessage(state).toLowerCase()).toContain("transporter");
+            expect(getStepMessage(state).toLowerCase()).toContain("transport");
 
             // 1. Type de fret
             let step = processFlowAnswer(state, "Container 40 pieds");

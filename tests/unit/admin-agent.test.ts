@@ -51,9 +51,11 @@ vi.mock("@/lib/prisma", () => ({
             ]),
             findFirst: vi.fn(),
             findUnique: vi.fn(),
-            groupBy: vi.fn().mockResolvedValue([
-                { status: "PENDING", _count: { _all: 1 } },
-            ]),
+            groupBy: vi
+                .fn()
+                .mockResolvedValue([
+                    { status: "PENDING", _count: { _all: 1 } },
+                ]),
             update: vi.fn(),
         },
         quoteHistory: {
@@ -194,9 +196,9 @@ describe("Admin AI Copilot Security & Execution (Sprint 58)", () => {
         expect(res.error).toBeNull();
         expect(res.data?.reply).toContain("1 devis en attente");
         expect(res.data?.reply).toContain("1 message(s) contact non lu(s)");
-        expect(res.data?.dataItems?.some((d) => d.href === "/admin/quotes")).toBe(
-            true
-        );
+        expect(
+            res.data?.dataItems?.some((d) => d.href === "/admin/quotes")
+        ).toBe(true);
         expect(res.data?.proposedAction).toBeNull();
         expect(prisma.vehicle.update).not.toHaveBeenCalled();
     });

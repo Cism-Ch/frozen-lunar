@@ -27,8 +27,10 @@ export function StepVehicle({ vehicles, isLoading }: StepVehicleProps) {
 
     const sortedVehicles = useMemo(() => {
         return [...vehicles].sort((a, b) => {
-            const aRec = itemType && a.recommendedFor.includes(itemType) ? 1 : 0;
-            const bRec = itemType && b.recommendedFor.includes(itemType) ? 1 : 0;
+            const aRec =
+                itemType && a.recommendedFor.includes(itemType) ? 1 : 0;
+            const bRec =
+                itemType && b.recommendedFor.includes(itemType) ? 1 : 0;
             if (aRec !== bRec) return bRec - aRec;
             if (a.availableQuantity > 0 && b.availableQuantity === 0) return -1;
             if (a.availableQuantity === 0 && b.availableQuantity > 0) return 1;
@@ -90,11 +92,12 @@ export function StepVehicle({ vehicles, isLoading }: StepVehicleProps) {
                     </div>
                     <div>
                         <p className="text-sm font-semibold">
-                            Laisser HBC Logistique recommander le véhicule optimal
+                            Laisser HBC Logistique recommander le véhicule
+                            optimal
                         </p>
                         <p className="text-muted-foreground text-xs">
-                            Idéal si vous souhaitez que nos dispatchers choisissent
-                            l&apos;engin adapté à votre chargement.
+                            Idéal si vous souhaitez que nos dispatchers
+                            choisissent l&apos;engin adapté à votre chargement.
                         </p>
                     </div>
                 </div>
@@ -169,7 +172,11 @@ export function StepVehicle({ vehicles, isLoading }: StepVehicleProps) {
                                         </Badge>
                                     )}
                                     <span className="text-muted-foreground text-[11px] font-medium">
-                                        {VEHICLE_CATEGORY_META[vehicle.category].shortLabel}
+                                        {
+                                            VEHICLE_CATEGORY_META[
+                                                vehicle.category
+                                            ].shortLabel
+                                        }
                                     </span>
                                 </div>
                             </div>

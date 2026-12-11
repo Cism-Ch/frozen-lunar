@@ -15,8 +15,7 @@ export function extractQuoteReferenceTokens(text: string): string[] {
  * Extrait les adresses email mentionnées dans un prompt pour recherche ciblée.
  */
 export function extractEmailTokens(text: string): string[] {
-    const matches =
-        text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+    const matches = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
     return Array.from(new Set(matches.map((m) => m.toLowerCase())));
 }
 

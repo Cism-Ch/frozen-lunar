@@ -277,7 +277,8 @@ export function QuoteDetailsModal({
                                 </div>
                                 <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                                     <span>
-                                        Créé le {safeFormatDate(quote.date, true)}
+                                        Créé le{" "}
+                                        {safeFormatDate(quote.date, true)}
                                     </span>
                                     <span>•</span>
                                     <button
@@ -343,7 +344,8 @@ export function QuoteDetailsModal({
                                         {breakdown && (
                                             <p className="text-muted-foreground mt-1.5 text-xs">
                                                 Chiffrage structuré :{" "}
-                                                {breakdown.lines.length} poste(s)
+                                                {breakdown.lines.length}{" "}
+                                                poste(s)
                                                 {breakdown.vehicleName
                                                     ? ` • Véhicule : ${breakdown.vehicleName}`
                                                     : ""}
@@ -551,7 +553,8 @@ export function QuoteDetailsModal({
                                     <div className="bg-card space-y-2 rounded-xl border p-4">
                                         <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
                                             <Paperclip className="text-primary h-3.5 w-3.5" />
-                                            Pièces jointes ({attachments.length})
+                                            Pièces jointes ({attachments.length}
+                                            )
                                         </span>
                                         <div className="flex flex-col gap-2">
                                             {attachments.map((file, i) => {

@@ -239,7 +239,10 @@ export function AdminFleetClient({ initialVehicles }: AdminFleetClientProps) {
         setDialogOpen(true);
     };
 
-    const handleAdjustStock = async (vehicle: FleetVehicleItem, delta: number) => {
+    const handleAdjustStock = async (
+        vehicle: FleetVehicleItem,
+        delta: number
+    ) => {
         setBusyId(vehicle.id);
         try {
             const res = await adjustVehicleStockAction(vehicle.id, delta);
@@ -248,9 +251,7 @@ export function AdminFleetClient({ initialVehicles }: AdminFleetClientProps) {
                 return;
             }
             setVehicles((prev) =>
-                prev.map((item) =>
-                    item.id === vehicle.id ? res.data! : item
-                )
+                prev.map((item) => (item.id === vehicle.id ? res.data! : item))
             );
             toast.success(
                 `${res.data.name} : ${formatQuantityBadge(res.data.availableQuantity)}`
@@ -354,10 +355,7 @@ export function AdminFleetClient({ initialVehicles }: AdminFleetClientProps) {
     const filteredVehicles = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         return vehicles.filter((v) => {
-            if (
-                selectedCategory !== "ALL" &&
-                v.category !== selectedCategory
-            ) {
+            if (selectedCategory !== "ALL" && v.category !== selectedCategory) {
                 return false;
             }
             if (onlyOutOfStock && v.availableQuantity > 0) {
@@ -548,8 +546,8 @@ export function AdminFleetClient({ initialVehicles }: AdminFleetClientProps) {
                             </p>
                             <p className="text-muted-foreground text-sm">
                                 Cliquez sur « Réinitialiser cartes par défaut »
-                                pour charger automatiquement les modèles
-                                Côte d&apos;Ivoire.
+                                pour charger automatiquement les modèles Côte
+                                d&apos;Ivoire.
                             </p>
                         </div>
                     </CardContent>
@@ -564,195 +562,198 @@ export function AdminFleetClient({ initialVehicles }: AdminFleetClientProps) {
                 </Card>
             ) : (
                 <>
-                <div className={gridClassName}>
-                    {paginatedVehicles.map((vehicle) => {
-                        const catMeta = VEHICLE_CATEGORY_META[vehicle.category];
-                        const isBusy = busyId === vehicle.id;
-                        const imgUrl = resolveVehicleImageUrl(vehicle);
-                        const imgFailed = failedImages[vehicle.id];
+                    <div className={gridClassName}>
+                        {paginatedVehicles.map((vehicle) => {
+                            const catMeta =
+                                VEHICLE_CATEGORY_META[vehicle.category];
+                            const isBusy = busyId === vehicle.id;
+                            const imgUrl = resolveVehicleImageUrl(vehicle);
+                            const imgFailed = failedImages[vehicle.id];
 
-                        return (
-                            <Card
-                                key={vehicle.id}
-                                className={`flex h-full flex-col overflow-hidden ${
-                                    vehicle.isActive ? "" : "opacity-65"
-                                }`}
-                            >
-                                {/* Aperçu visuel propre aspect-16/10 avec fallback */}
-                                <div
-                                    className={`relative aspect-16/10 w-full overflow-hidden border-b bg-linear-to-br ${catMeta.accentClass}`}
+                            return (
+                                <Card
+                                    key={vehicle.id}
+                                    className={`flex h-full flex-col overflow-hidden ${
+                                        vehicle.isActive ? "" : "opacity-65"
+                                    }`}
                                 >
-                                    {!imgFailed ? (
-                                        /* eslint-disable-next-line @next/next/no-img-element */
-                                        <img
-                                            src={imgUrl}
-                                            alt={vehicle.name}
-                                            loading="lazy"
-                                            onError={() =>
-                                                setFailedImages((prev) => ({
-                                                    ...prev,
-                                                    [vehicle.id]: true,
-                                                }))
-                                            }
-                                            className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-105"
-                                        />
-                                    ) : (
-                                        <div className="flex h-full w-full items-center justify-center">
-                                            <Truck className="text-primary/40 h-14 w-14" />
-                                        </div>
-                                    )}
-                                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/75 to-transparent" />
-                                    <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between text-white">
-                                        <span className="rounded-md bg-black/60 px-2 py-0.5 text-xs font-medium backdrop-blur-xs">
-                                            {catMeta.shortLabel}
-                                        </span>
-                                        <span className="rounded-md bg-black/70 px-2.5 py-0.5 font-mono text-xs font-bold backdrop-blur-xs">
-                                            {formatFcfaRate(
-                                                vehicle.dailyRateFcfa
-                                            )}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <CardHeader className="pb-2">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div>
-                                            <CardTitle className="text-base">
-                                                {vehicle.name}
-                                            </CardTitle>
-                                            <CardDescription className="mt-0.5 text-xs">
-                                                {vehicle.capacityLabel}
-                                            </CardDescription>
-                                        </div>
-                                        <div className="flex flex-wrap justify-end gap-1.5">
-                                            {!vehicle.isActive && (
-                                                <Badge variant="secondary">
-                                                    Masqué
-                                                </Badge>
-                                            )}
-                                            <Badge
-                                                variant="outline"
-                                                className={
-                                                    vehicle.availableQuantity >
-                                                    0
-                                                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                                                        : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                                    {/* Aperçu visuel propre aspect-16/10 avec fallback */}
+                                    <div
+                                        className={`relative aspect-16/10 w-full overflow-hidden border-b bg-linear-to-br ${catMeta.accentClass}`}
+                                    >
+                                        {!imgFailed ? (
+                                            /* eslint-disable-next-line @next/next/no-img-element */
+                                            <img
+                                                src={imgUrl}
+                                                alt={vehicle.name}
+                                                loading="lazy"
+                                                onError={() =>
+                                                    setFailedImages((prev) => ({
+                                                        ...prev,
+                                                        [vehicle.id]: true,
+                                                    }))
                                                 }
-                                            >
-                                                {formatQuantityBadge(
-                                                    vehicle.availableQuantity
-                                                )}
-                                            </Badge>
-                                        </div>
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <p className="text-muted-foreground line-clamp-2 text-xs leading-relaxed">
-                                        {vehicle.description}
-                                    </p>
-
-                                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-                                        <div className="text-xs">
-                                            <span className="text-muted-foreground block">
-                                                Stock disponible / Parc total
+                                                className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                                            />
+                                        ) : (
+                                            <div className="flex h-full w-full items-center justify-center">
+                                                <Truck className="text-primary/40 h-14 w-14" />
+                                            </div>
+                                        )}
+                                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/75 to-transparent" />
+                                        <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between text-white">
+                                            <span className="rounded-md bg-black/60 px-2 py-0.5 text-xs font-medium backdrop-blur-xs">
+                                                {catMeta.shortLabel}
                                             </span>
-                                            <span className="font-mono text-sm font-semibold">
-                                                {String(
-                                                    vehicle.availableQuantity
-                                                ).padStart(2, "0")}{" "}
-                                                /{" "}
-                                                {String(
-                                                    vehicle.totalQuantity
-                                                ).padStart(2, "0")}{" "}
-                                                •{" "}
+                                            <span className="rounded-md bg-black/70 px-2.5 py-0.5 font-mono text-xs font-bold backdrop-blur-xs">
                                                 {formatFcfaRate(
                                                     vehicle.dailyRateFcfa
                                                 )}
                                             </span>
                                         </div>
+                                    </div>
 
-                                        <div className="flex items-center gap-1.5">
+                                    <CardHeader className="pb-2">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                                <CardTitle className="text-base">
+                                                    {vehicle.name}
+                                                </CardTitle>
+                                                <CardDescription className="mt-0.5 text-xs">
+                                                    {vehicle.capacityLabel}
+                                                </CardDescription>
+                                            </div>
+                                            <div className="flex flex-wrap justify-end gap-1.5">
+                                                {!vehicle.isActive && (
+                                                    <Badge variant="secondary">
+                                                        Masqué
+                                                    </Badge>
+                                                )}
+                                                <Badge
+                                                    variant="outline"
+                                                    className={
+                                                        vehicle.availableQuantity >
+                                                        0
+                                                            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                                            : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                                                    }
+                                                >
+                                                    {formatQuantityBadge(
+                                                        vehicle.availableQuantity
+                                                    )}
+                                                </Badge>
+                                            </div>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <p className="text-muted-foreground line-clamp-2 text-xs leading-relaxed">
+                                            {vehicle.description}
+                                        </p>
+
+                                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+                                            <div className="text-xs">
+                                                <span className="text-muted-foreground block">
+                                                    Stock disponible / Parc
+                                                    total
+                                                </span>
+                                                <span className="font-mono text-sm font-semibold">
+                                                    {String(
+                                                        vehicle.availableQuantity
+                                                    ).padStart(2, "0")}{" "}
+                                                    /{" "}
+                                                    {String(
+                                                        vehicle.totalQuantity
+                                                    ).padStart(2, "0")}{" "}
+                                                    •{" "}
+                                                    {formatFcfaRate(
+                                                        vehicle.dailyRateFcfa
+                                                    )}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex items-center gap-1.5">
+                                                <Button
+                                                    type="button"
+                                                    size="icon"
+                                                    variant="outline"
+                                                    disabled={
+                                                        isBusy ||
+                                                        vehicle.availableQuantity <=
+                                                            0
+                                                    }
+                                                    onClick={() =>
+                                                        handleAdjustStock(
+                                                            vehicle,
+                                                            -1
+                                                        )
+                                                    }
+                                                    aria-label={`Diminuer le stock de ${vehicle.name}`}
+                                                    className="h-10 w-10"
+                                                >
+                                                    <Minus className="h-4 w-4" />
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="icon"
+                                                    variant="outline"
+                                                    disabled={
+                                                        isBusy ||
+                                                        vehicle.availableQuantity >=
+                                                            vehicle.totalQuantity
+                                                    }
+                                                    onClick={() =>
+                                                        handleAdjustStock(
+                                                            vehicle,
+                                                            1
+                                                        )
+                                                    }
+                                                    aria-label={`Augmenter le stock de ${vehicle.name}`}
+                                                    className="h-10 w-10"
+                                                >
+                                                    <Plus className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center justify-between gap-2">
                                             <Button
                                                 type="button"
-                                                size="icon"
-                                                variant="outline"
-                                                disabled={
-                                                    isBusy ||
-                                                    vehicle.availableQuantity <=
-                                                        0
-                                                }
+                                                variant="default"
+                                                size="sm"
                                                 onClick={() =>
-                                                    handleAdjustStock(
-                                                        vehicle,
-                                                        -1
-                                                    )
+                                                    openEditDialog(vehicle)
                                                 }
-                                                aria-label={`Diminuer le stock de ${vehicle.name}`}
-                                                className="h-10 w-10"
+                                                className="min-h-[40px] flex-1 gap-1.5"
                                             >
-                                                <Minus className="h-4 w-4" />
+                                                <Edit className="h-3.5 w-3.5" />
+                                                Affiner (Description / Prix /
+                                                Image)
                                             </Button>
                                             <Button
                                                 type="button"
-                                                size="icon"
-                                                variant="outline"
-                                                disabled={
-                                                    isBusy ||
-                                                    vehicle.availableQuantity >=
-                                                        vehicle.totalQuantity
-                                                }
+                                                variant="ghost"
+                                                size="sm"
                                                 onClick={() =>
-                                                    handleAdjustStock(
-                                                        vehicle,
-                                                        1
-                                                    )
+                                                    setDeleteTarget(vehicle)
                                                 }
-                                                aria-label={`Augmenter le stock de ${vehicle.name}`}
-                                                className="h-10 w-10"
+                                                className="text-destructive hover:text-destructive min-h-[40px] gap-1.5"
                                             >
-                                                <Plus className="h-4 w-4" />
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                                Supprimer
                                             </Button>
                                         </div>
-                                    </div>
-
-                                    <div className="flex items-center justify-between gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="default"
-                                            size="sm"
-                                            onClick={() =>
-                                                openEditDialog(vehicle)
-                                            }
-                                            className="min-h-[40px] flex-1 gap-1.5"
-                                        >
-                                            <Edit className="h-3.5 w-3.5" />
-                                            Affiner (Description / Prix / Image)
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() =>
-                                                setDeleteTarget(vehicle)
-                                            }
-                                            className="text-destructive hover:text-destructive min-h-[40px] gap-1.5"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                            Supprimer
-                                        </Button>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        );
-                    })}
-                </div>
-                <FleetPaginationBar
-                    currentPage={safePage}
-                    totalPages={totalPages}
-                    totalItems={filteredVehicles.length}
-                    pageSize={pageSize}
-                    onPageChange={setCurrentPage}
-                />
+                                    </CardContent>
+                                </Card>
+                            );
+                        })}
+                    </div>
+                    <FleetPaginationBar
+                        currentPage={safePage}
+                        totalPages={totalPages}
+                        totalItems={filteredVehicles.length}
+                        pageSize={pageSize}
+                        onPageChange={setCurrentPage}
+                    />
                 </>
             )}
 

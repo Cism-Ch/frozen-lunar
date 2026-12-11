@@ -111,6 +111,16 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
     const [contactPhone, setContactPhone] = useState(
         initialData.settings.contactPhone
     );
+    const [socialFacebook, setSocialFacebook] = useState(
+        initialData.settings.socialFacebook || ""
+    );
+    const [socialX, setSocialX] = useState(initialData.settings.socialX || "");
+    const [socialLinkedin, setSocialLinkedin] = useState(
+        initialData.settings.socialLinkedin || ""
+    );
+    const [socialInstagram, setSocialInstagram] = useState(
+        initialData.settings.socialInstagram || ""
+    );
     const [isSavingCompany, setIsSavingCompany] = useState(false);
 
     // 5. Sécurité (Changement de mot de passe)
@@ -208,13 +218,17 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                 vatNumber,
                 contactEmail,
                 contactPhone,
+                socialFacebook,
+                socialX,
+                socialLinkedin,
+                socialInstagram,
             });
 
             if (res.error) {
                 toast.error(res.error);
             } else if (res.data) {
                 toast.success(
-                    "Informations de l'entreprise enregistrées avec succès !"
+                    "Informations de l'entreprise et réseaux sociaux enregistrés avec succès !"
                 );
                 setCompanyName(res.data.companyName);
                 setAddress(res.data.address);
@@ -222,6 +236,10 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                 setVatNumber(res.data.vatNumber);
                 setContactEmail(res.data.contactEmail);
                 setContactPhone(res.data.contactPhone);
+                setSocialFacebook(res.data.socialFacebook || "");
+                setSocialX(res.data.socialX || "");
+                setSocialLinkedin(res.data.socialLinkedin || "");
+                setSocialInstagram(res.data.socialInstagram || "");
             }
         } catch {
             toast.error(
@@ -332,7 +350,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                     className="space-y-5"
                 >
                     <div className="relative w-full">
-                        <TabsList className="no-scrollbar bg-muted/60 flex h-auto w-full items-center justify-start gap-1.5 overflow-x-auto rounded-xl border p-1.5 scroll-smooth sm:inline-flex sm:w-auto">
+                        <TabsList className="no-scrollbar bg-muted/60 flex h-auto w-full items-center justify-start gap-1.5 overflow-x-auto scroll-smooth rounded-xl border p-1.5 sm:inline-flex sm:w-auto">
                             <TabsTrigger
                                 value="general"
                                 className="data-[state=active]:bg-background data-[state=active]:text-primary inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold sm:text-sm"
@@ -496,9 +514,10 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                                                 </Badge>
                                             </div>
                                             <p className="text-muted-foreground text-xs sm:text-sm">
-                                                Déclenche l&apos;email d&apos;alerte
-                                                administrateur dès qu&apos;un client
-                                                soumet un nouveau devis.
+                                                Déclenche l&apos;email
+                                                d&apos;alerte administrateur dès
+                                                qu&apos;un client soumet un
+                                                nouveau devis.
                                             </p>
                                         </div>
                                         <Switch
@@ -976,6 +995,89 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                                                     placeholder="+225 07 00 00 00 00"
                                                     required
                                                 />
+                                            </div>
+                                        </div>
+
+                                        {/* Réseaux sociaux affichés dynamiquement dans le Footer public */}
+                                        <div className="space-y-3 border-t pt-4">
+                                            <div>
+                                                <h4 className="text-sm font-semibold">
+                                                    Réseaux sociaux (Footer
+                                                    public)
+                                                </h4>
+                                                <p className="text-muted-foreground text-xs">
+                                                    Renseignez vos URLs
+                                                    officielles (https://...).
+                                                    Seuls les réseaux renseignés
+                                                    s&apos;affichent dans le
+                                                    pied de page du site.
+                                                </p>
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="socialFacebook">
+                                                        Facebook
+                                                    </Label>
+                                                    <Input
+                                                        id="socialFacebook"
+                                                        type="url"
+                                                        value={socialFacebook}
+                                                        onChange={(e) =>
+                                                            setSocialFacebook(
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        placeholder="https://facebook.com/hbclogistique"
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="socialLinkedin">
+                                                        LinkedIn
+                                                    </Label>
+                                                    <Input
+                                                        id="socialLinkedin"
+                                                        type="url"
+                                                        value={socialLinkedin}
+                                                        onChange={(e) =>
+                                                            setSocialLinkedin(
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        placeholder="https://linkedin.com/company/hbclogistique"
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="socialInstagram">
+                                                        Instagram
+                                                    </Label>
+                                                    <Input
+                                                        id="socialInstagram"
+                                                        type="url"
+                                                        value={socialInstagram}
+                                                        onChange={(e) =>
+                                                            setSocialInstagram(
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        placeholder="https://instagram.com/hbclogistique"
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="socialX">
+                                                        X (Twitter)
+                                                    </Label>
+                                                    <Input
+                                                        id="socialX"
+                                                        type="url"
+                                                        value={socialX}
+                                                        onChange={(e) =>
+                                                            setSocialX(
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        placeholder="https://x.com/hbclogistique"
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
                                     </CardContent>

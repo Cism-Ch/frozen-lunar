@@ -248,10 +248,10 @@ export function KycValidationQueue({
                                             <div
                                                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
                                                     isVerified
-                                                        ? "bg-emerald-500/15 text-emerald-600 ring-2 ring-emerald-500 ring-offset-2 ring-offset-background dark:text-emerald-400"
+                                                        ? "ring-offset-background bg-emerald-500/15 text-emerald-600 ring-2 ring-emerald-500 ring-offset-2 dark:text-emerald-400"
                                                         : isRejected
-                                                          ? "bg-rose-500/15 text-rose-600 ring-2 ring-rose-500/70 ring-offset-2 ring-offset-background dark:text-rose-400"
-                                                          : "bg-amber-500/15 text-amber-600 ring-2 ring-amber-500/70 ring-offset-2 ring-offset-background dark:text-amber-400"
+                                                          ? "ring-offset-background bg-rose-500/15 text-rose-600 ring-2 ring-rose-500/70 ring-offset-2 dark:text-rose-400"
+                                                          : "ring-offset-background bg-amber-500/15 text-amber-600 ring-2 ring-amber-500/70 ring-offset-2 dark:text-amber-400"
                                                 }`}
                                             >
                                                 {client.accountType ===

@@ -4,11 +4,7 @@
  */
 
 export type AllowedBinaryMime =
-    | "application/pdf"
-    | "image/jpeg"
-    | "image/jpg"
-    | "image/png"
-    | "image/webp";
+    "application/pdf" | "image/jpeg" | "image/jpg" | "image/png" | "image/webp";
 
 export function verifyFileMagicBytes(
     buffer: Buffer,

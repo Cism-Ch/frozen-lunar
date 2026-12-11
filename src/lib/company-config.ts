@@ -36,7 +36,8 @@ export const COMPANY_CONFIG = {
         weekdays: "07h30 - 18h00 (GMT)",
         saturday: "08h00 - 13h00 (GMT)",
         sunday: "Fermé (Urgences exploitation sur astreinte)",
-        summary: "Lundi au Vendredi : 07h30 - 18h00 | Samedi : 08h00 - 13h00 (GMT)",
+        summary:
+            "Lundi au Vendredi : 07h30 - 18h00 | Samedi : 08h00 - 13h00 (GMT)",
     },
     currency: {
         symbol: "FCFA",
@@ -46,7 +47,8 @@ export const COMPANY_CONFIG = {
     compliance: {
         legalFramework: "Droit ivoirien et Actes Uniformes OHADA",
         jurisdiction: "Tribunal de Commerce d'Abidjan",
-        dataProtectionAuthority: "ARTCI (Autorité de Régulation des Télécommunications/TIC de Côte d'Ivoire)",
+        dataProtectionAuthority:
+            "ARTCI (Autorité de Régulation des Télécommunications/TIC de Côte d'Ivoire)",
         dataProtectionLaw:
             "Loi n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel",
     },

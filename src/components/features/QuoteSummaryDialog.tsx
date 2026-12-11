@@ -64,8 +64,9 @@ export function QuoteSummaryDialog({
                         Devis validé et envoyé !
                     </DialogTitle>
                     <DialogDescription className="text-center text-sm sm:text-base">
-                        Merci {data.fullName}, votre demande est bien enregistrée.
-                        Souhaitez-vous rester sur cette page ou afficher vos devis ?
+                        Merci {data.fullName}, votre demande est bien
+                        enregistrée. Souhaitez-vous rester sur cette page ou
+                        afficher vos devis ?
                     </DialogDescription>
                 </DialogHeader>
 

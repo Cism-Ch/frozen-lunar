@@ -37,7 +37,9 @@ const savePricingSchema = z.object({
     vehicleName: z.string().max(120).optional(),
     estimatedDistanceKm: z.number().min(0).max(5000).optional(),
     estimatedDuration: z.string().max(80).optional(),
-    lines: z.array(pricingLineSchema).min(1, "Au moins une ligne de coût requise"),
+    lines: z
+        .array(pricingLineSchema)
+        .min(1, "Au moins une ligne de coût requise"),
     includeVat: z.boolean(),
     aiReasoning: z.string().max(1000).optional(),
     aiSource: z.string().max(60).optional(),
@@ -91,7 +93,8 @@ export async function assistQuotePricingAction(input: unknown): Promise<{
         if (!parsed.success) {
             return {
                 data: null,
-                error: parsed.error.issues[0]?.message || "Paramètres invalides.",
+                error:
+                    parsed.error.issues[0]?.message || "Paramètres invalides.",
             };
         }
 
@@ -158,7 +161,9 @@ export async function assistQuotePricingAction(input: unknown): Promise<{
             fleet.find(
                 (v) =>
                     (lowerType.includes("container") &&
-                        String(v.category).toLowerCase().includes("container")) ||
+                        String(v.category)
+                            .toLowerCase()
+                            .includes("container")) ||
                     ((lowerType.includes("pelle") ||
                         lowerType.includes("engin") ||
                         lowerType.includes("machine")) &&
@@ -322,7 +327,9 @@ export async function saveStructuredPricingAction(input: unknown): Promise<{
 
         const subtotalHt = lines.reduce((sum, l) => sum + l.amountFcfa, 0);
         const vatRate = 0.18;
-        const vatAmount = includeVat ? roundToThousand(subtotalHt * vatRate) : 0;
+        const vatAmount = includeVat
+            ? roundToThousand(subtotalHt * vatRate)
+            : 0;
         const totalFinal = includeVat ? subtotalHt + vatAmount : subtotalHt;
         const formattedAmount = `${totalFinal.toLocaleString("fr-FR")} FCFA ${includeVat ? "TTC" : "HT"}`;
 
@@ -342,7 +349,8 @@ export async function saveStructuredPricingAction(input: unknown): Promise<{
         };
 
         const currentSupp =
-            (existing.supplementaryInfo as Record<string, unknown> | null) || {};
+            (existing.supplementaryInfo as Record<string, unknown> | null) ||
+            {};
         const mergedSupp = {
             ...currentSupp,
             pricingBreakdown: breakdown,

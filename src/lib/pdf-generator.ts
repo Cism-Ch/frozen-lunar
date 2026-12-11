@@ -79,7 +79,9 @@ export const generateQuotePDF = (quote: Quote) => {
     doc.setFontSize(8.5);
     doc.setTextColor(203, 213, 225);
     doc.text(
-        sanitizePdfText("Transport de fret, engins lourds & logistique - Côte d'Ivoire"),
+        sanitizePdfText(
+            "Transport de fret, engins lourds & logistique - Côte d'Ivoire"
+        ),
         marginX,
         22
     );
@@ -178,7 +180,15 @@ export const generateQuotePDF = (quote: Quote) => {
     const rightColX = marginX + colWidth + colGap;
     doc.setFillColor(...CARD_BG);
     doc.setDrawColor(...BORDER);
-    doc.roundedRect(rightColX, cursorY, colWidth, infoCardHeight, 2.5, 2.5, "FD");
+    doc.roundedRect(
+        rightColX,
+        cursorY,
+        colWidth,
+        infoCardHeight,
+        2.5,
+        2.5,
+        "FD"
+    );
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
@@ -243,7 +253,11 @@ export const generateQuotePDF = (quote: Quote) => {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
     doc.setTextColor(...NAVY);
-    doc.text("DÉTAILS DE L'OPÉRATION DE TRANSPORT", marginX + cardPadX, cursorY + 7);
+    doc.text(
+        "DÉTAILS DE L'OPÉRATION DE TRANSPORT",
+        marginX + cardPadX,
+        cursorY + 7
+    );
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
@@ -309,7 +323,9 @@ export const generateQuotePDF = (quote: Quote) => {
     const breakdown = quote.supplementaryInfo?.pricingBreakdown;
     const sanitizedAmount = sanitizePdfText(quote.amount || "Nous contacter");
 
-    const bodyRows: Array<Array<string | { content: string; styles?: Record<string, unknown> }>> =
+    const bodyRows: Array<
+        Array<string | { content: string; styles?: Record<string, unknown> }>
+    > =
         breakdown && breakdown.lines.length > 0
             ? [
                   ...breakdown.lines.map((line) => [
@@ -319,11 +335,17 @@ export const generateQuotePDF = (quote: Quote) => {
                   [
                       {
                           content: "Sous-total HT",
-                          styles: { fontStyle: "bold", fillColor: [248, 250, 252] },
+                          styles: {
+                              fontStyle: "bold",
+                              fillColor: [248, 250, 252],
+                          },
                       },
                       {
                           content: formatPdfFcfa(breakdown.subtotalHt),
-                          styles: { fontStyle: "bold", fillColor: [248, 250, 252] },
+                          styles: {
+                              fontStyle: "bold",
+                              fillColor: [248, 250, 252],
+                          },
                       },
                   ],
                   ...(breakdown.includeVat

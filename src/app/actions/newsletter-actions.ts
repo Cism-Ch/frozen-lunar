@@ -328,7 +328,11 @@ export async function sendNewsletterCampaignAction(input: {
     subject: string;
     body: string;
 }): Promise<{
-    data: { sentCount: number; failedCount: number; totalActive: number } | null;
+    data: {
+        sentCount: number;
+        failedCount: number;
+        totalActive: number;
+    } | null;
     error: string | null;
 }> {
     try {

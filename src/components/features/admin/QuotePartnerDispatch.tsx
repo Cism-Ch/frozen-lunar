@@ -148,7 +148,9 @@ export function QuotePartnerDispatch({
         }
         const diff = clientPriceFcfa - partnerNetFcfa;
         const pct =
-            clientPriceFcfa > 0 ? Math.round((diff / clientPriceFcfa) * 100) : 0;
+            clientPriceFcfa > 0
+                ? Math.round((diff / clientPriceFcfa) * 100)
+                : 0;
         return { diff, pct };
     }, [clientPriceFcfa, partnerNetFcfa]);
 
@@ -172,12 +174,12 @@ export function QuotePartnerDispatch({
                 missionNotes: missionNotes.trim() || undefined,
             });
             if (res.data) {
-                toast.success(
-                    `Partenaire affecté : ${res.data.partnerName}`
-                );
+                toast.success(`Partenaire affecté : ${res.data.partnerName}`);
                 onUpdated();
             } else {
-                toast.error(res.error || "Impossible d'affecter ce partenaire.");
+                toast.error(
+                    res.error || "Impossible d'affecter ce partenaire."
+                );
             }
         } finally {
             setSaving(false);
@@ -212,7 +214,9 @@ export function QuotePartnerDispatch({
                 );
                 onUpdated();
             } else {
-                toast.error(res.error || "Impossible d'envoyer l'email mission.");
+                toast.error(
+                    res.error || "Impossible d'envoyer l'email mission."
+                );
             }
         } finally {
             setSendingEmail(false);
@@ -339,7 +343,9 @@ export function QuotePartnerDispatch({
                                 <p className="text-muted-foreground text-[11px]">
                                     Base client détectée :{" "}
                                     <span className="font-mono font-semibold">
-                                        {clientPriceFcfa.toLocaleString("fr-FR")}{" "}
+                                        {clientPriceFcfa.toLocaleString(
+                                            "fr-FR"
+                                        )}{" "}
                                         FCFA
                                     </span>
                                 </p>
@@ -360,7 +366,9 @@ export function QuotePartnerDispatch({
                                 </span>
                                 <span className="font-mono font-bold">
                                     {marginPreview.diff >= 0 ? "+" : ""}
-                                    {marginPreview.diff.toLocaleString("fr-FR")}{" "}
+                                    {marginPreview.diff.toLocaleString(
+                                        "fr-FR"
+                                    )}{" "}
                                     FCFA ({marginPreview.pct}%)
                                 </span>
                             </div>
@@ -373,7 +381,9 @@ export function QuotePartnerDispatch({
                             <Input
                                 id="partner-notes"
                                 value={missionNotes}
-                                onChange={(e) => setMissionNotes(e.target.value)}
+                                onChange={(e) =>
+                                    setMissionNotes(e.target.value)
+                                }
                                 placeholder="Contact sur site, heure d'arrivée, EPI..."
                                 className="min-h-[42px] text-xs"
                             />

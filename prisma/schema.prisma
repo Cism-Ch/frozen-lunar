@@ -206,6 +206,12 @@ model SystemSettings {
   contactEmail             String   @default("contact@hbclogistique.com")
   contactPhone             String   @default("+33 1 23 45 67 89")
 
+  // Réseaux Sociaux (configurables depuis /admin/settings)
+  socialFacebook           String?
+  socialX                  String?
+  socialLinkedin           String?
+  socialInstagram          String?
+
   // WhatsApp & IA Hugging Face
   whatsappNumber           String   @default("+33 1 23 45 67 89")
   hfModel                  String   @default("mistralai/Mistral-7B-Instruct-v0.3")

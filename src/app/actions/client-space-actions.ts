@@ -4,10 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma, QuoteStatus, QuoteSource } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
-import {
-    requireAuth,
-    requireQuoteOwnershipOrAdmin,
-} from "@/lib/auth-guard";
+import { requireAuth, requireQuoteOwnershipOrAdmin } from "@/lib/auth-guard";
 import {
     formatQuoteReference,
     generateTrackingCode,
@@ -693,12 +690,10 @@ export async function saveClientKycDocumentAction(input: {
                 accountType: parsed.data.accountType || "INDIVIDUAL",
                 companyName: user.name || user.email,
                 phone: "À renseigner",
-                savedAddresses:
-                    serialized as unknown as Prisma.InputJsonValue,
+                savedAddresses: serialized as unknown as Prisma.InputJsonValue,
             },
             update: {
-                savedAddresses:
-                    serialized as unknown as Prisma.InputJsonValue,
+                savedAddresses: serialized as unknown as Prisma.InputJsonValue,
             },
         });
 
@@ -766,8 +761,7 @@ export async function requestKycValidationReminderAction(): Promise<{
         await prisma.companyProfile.update({
             where: { userId: user.id },
             data: {
-                savedAddresses:
-                    serialized as unknown as Prisma.InputJsonValue,
+                savedAddresses: serialized as unknown as Prisma.InputJsonValue,
             },
         });
 

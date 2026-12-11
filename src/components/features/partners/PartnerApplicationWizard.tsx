@@ -245,9 +245,7 @@ export function PartnerApplicationWizard() {
                 rccmNumber: partnerType === "COMPANY" ? rccmNumber.trim() : "",
                 nccNumber: partnerType === "COMPANY" ? nccNumber.trim() : "",
                 idDocumentNumber:
-                    partnerType === "INDIVIDUAL"
-                        ? idDocumentNumber.trim()
-                        : "",
+                    partnerType === "INDIVIDUAL" ? idDocumentNumber.trim() : "",
                 country: "Côte d'Ivoire",
                 city,
                 contactName,
@@ -290,7 +288,7 @@ export function PartnerApplicationWizard() {
 
     if (submittedResult) {
         return (
-            <Card className="border-emerald-500/30 bg-emerald-500/5 mx-auto max-w-2xl">
+            <Card className="mx-auto max-w-2xl border-emerald-500/30 bg-emerald-500/5">
                 <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
                     <div className="rounded-full bg-emerald-500/15 p-4 text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 className="h-10 w-10" />
@@ -341,9 +339,9 @@ export function PartnerApplicationWizard() {
                     </h1>
                     <p className="text-muted-foreground text-base leading-relaxed">
                         Rentabilisez vos camions, bennes, porte-chars, bus et
-                        utilitaires en rejoignant notre réseau d&apos;affrètement
-                        à Abidjan, San-Pédro, Yamoussoukro, Bouaké et partout en
-                        Côte d&apos;Ivoire.
+                        utilitaires en rejoignant notre réseau
+                        d&apos;affrètement à Abidjan, San-Pédro, Yamoussoukro,
+                        Bouaké et partout en Côte d&apos;Ivoire.
                     </p>
                 </div>
             </section>
@@ -894,9 +892,7 @@ export function PartnerApplicationWizard() {
                                 type="button"
                                 variant="outline"
                                 onClick={() =>
-                                    setStep((prev) =>
-                                        prev === 3 ? 2 : 1
-                                    )
+                                    setStep((prev) => (prev === 3 ? 2 : 1))
                                 }
                                 className="min-h-[44px]"
                             >

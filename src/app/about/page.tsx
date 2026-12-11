@@ -112,7 +112,7 @@ export default function AboutPage() {
                             <div className="group relative">
                                 <div
                                     aria-hidden="true"
-                                    className="from-primary/25 via-primary-accent/15 to-[#6081A0]/25 dark:to-[#92A9BE]/30 absolute -inset-2 rounded-[2rem] bg-linear-to-tr opacity-80 blur-2xl"
+                                    className="from-primary/25 via-primary-accent/15 absolute -inset-2 rounded-[2rem] bg-linear-to-tr to-[#6081A0]/25 opacity-80 blur-2xl dark:to-[#92A9BE]/30"
                                 />
                                 <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-slate-900/10 bg-[#F2F5F7] shadow-2xl dark:border-[#92A9BE]/25 dark:bg-[#111C27]">
                                     <Image
@@ -124,7 +124,10 @@ export default function AboutPage() {
                                     />
                                     <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/30 via-transparent to-transparent" />
                                     <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between rounded-2xl border border-white/40 bg-white/80 px-4 py-2.5 text-xs font-semibold text-slate-900 shadow-md backdrop-blur-md dark:border-[#92A9BE]/30 dark:bg-[#0B1219]/80 dark:text-white">
-                                        <span>Hub Multi-Services • Côte d&apos;Ivoire</span>
+                                        <span>
+                                            Hub Multi-Services • Côte
+                                            d&apos;Ivoire
+                                        </span>
                                         <span className="text-primary font-mono font-bold">
                                             24/7
                                         </span>

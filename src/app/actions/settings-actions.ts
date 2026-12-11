@@ -19,6 +19,25 @@ const updateAdminProfileSchema = z.object({
     email: z.string().email("Adresse email invalide").toLowerCase().trim(),
 });
 
+const optionalSocialUrlSchema = z
+    .string()
+    .trim()
+    .max(300, "URL réseau social trop longue")
+    .refine(
+        (val) => {
+            if (!val) return true;
+            try {
+                const parsed = new URL(val);
+                return parsed.protocol === "https:";
+            } catch {
+                return false;
+            }
+        },
+        { message: "L'URL du réseau social doit commencer par https://" }
+    )
+    .optional()
+    .transform((val) => (val && val.trim() ? val.trim() : null));
+
 const updateCompanySettingsSchema = z.object({
     companyName: z
         .string()
@@ -47,6 +66,10 @@ const updateCompanySettingsSchema = z.object({
         .min(6, "Le numéro de téléphone commercial est requis")
         .max(30, "Numéro trop long")
         .optional(),
+    socialFacebook: optionalSocialUrlSchema,
+    socialX: optionalSocialUrlSchema,
+    socialLinkedin: optionalSocialUrlSchema,
+    socialInstagram: optionalSocialUrlSchema,
 });
 
 const updateWhatsAppSettingsSchema = z.object({
@@ -107,6 +130,10 @@ export interface AdminSettingsData {
         vatNumber: string;
         contactEmail: string;
         contactPhone: string;
+        socialFacebook: string | null;
+        socialX: string | null;
+        socialLinkedin: string | null;
+        socialInstagram: string | null;
         whatsappNumber: string;
         hfModel: string;
         whatsappTemplate: string;
@@ -150,6 +177,10 @@ export async function getAdminSettingsAction(): Promise<{
                     vatNumber: settings.vatNumber,
                     contactEmail: settings.contactEmail,
                     contactPhone: settings.contactPhone,
+                    socialFacebook: settings.socialFacebook,
+                    socialX: settings.socialX,
+                    socialLinkedin: settings.socialLinkedin,
+                    socialInstagram: settings.socialInstagram,
                     whatsappNumber: settings.whatsappNumber,
                     hfModel: settings.hfModel,
                     whatsappTemplate: settings.whatsappTemplate,
@@ -232,8 +263,55 @@ export async function updateAdminProfileAction(input: unknown): Promise<{
     }
 }
 
+export interface PublicSocialLinks {
+    facebook: string | null;
+    x: string | null;
+    linkedin: string | null;
+    instagram: string | null;
+}
+
 /**
- * Met à jour les informations légales et coordonnées de l'entreprise.
+ * Retourne les liens réseaux sociaux configurés par l'administrateur pour le Footer public.
+ * Lecture publique sécurisée (aucune donnée sensible exposée, repli vide silencieux si DB indisponible).
+ */
+export async function getPublicSocialLinksAction(): Promise<{
+    data: PublicSocialLinks;
+    error: string | null;
+}> {
+    try {
+        const settings = await prisma.systemSettings.findUnique({
+            where: { id: "default" },
+            select: {
+                socialFacebook: true,
+                socialX: true,
+                socialLinkedin: true,
+                socialInstagram: true,
+            },
+        });
+        return {
+            data: {
+                facebook: settings?.socialFacebook?.trim() || null,
+                x: settings?.socialX?.trim() || null,
+                linkedin: settings?.socialLinkedin?.trim() || null,
+                instagram: settings?.socialInstagram?.trim() || null,
+            },
+            error: null,
+        };
+    } catch {
+        return {
+            data: {
+                facebook: null,
+                x: null,
+                linkedin: null,
+                instagram: null,
+            },
+            error: null,
+        };
+    }
+}
+
+/**
+ * Met à jour les informations légales, coordonnées et liens réseaux sociaux de l'entreprise.
  */
 export async function updateCompanySettingsAction(input: unknown): Promise<{
     data: {
@@ -243,6 +321,10 @@ export async function updateCompanySettingsAction(input: unknown): Promise<{
         vatNumber: string;
         contactEmail: string;
         contactPhone: string;
+        socialFacebook: string | null;
+        socialX: string | null;
+        socialLinkedin: string | null;
+        socialInstagram: string | null;
     } | null;
     error: string | null;
 }> {
@@ -263,6 +345,10 @@ export async function updateCompanySettingsAction(input: unknown): Promise<{
                 ...(validated.contactPhone
                     ? { contactPhone: validated.contactPhone }
                     : {}),
+                socialFacebook: validated.socialFacebook ?? null,
+                socialX: validated.socialX ?? null,
+                socialLinkedin: validated.socialLinkedin ?? null,
+                socialInstagram: validated.socialInstagram ?? null,
             },
             create: {
                 id: "default",
@@ -276,9 +362,14 @@ export async function updateCompanySettingsAction(input: unknown): Promise<{
                 ...(validated.contactPhone
                     ? { contactPhone: validated.contactPhone }
                     : {}),
+                socialFacebook: validated.socialFacebook ?? null,
+                socialX: validated.socialX ?? null,
+                socialLinkedin: validated.socialLinkedin ?? null,
+                socialInstagram: validated.socialInstagram ?? null,
             },
         });
 
+        revalidatePath("/", "layout");
         revalidatePath("/admin");
         revalidatePath("/admin/settings");
         revalidatePath("/devis");
@@ -291,6 +382,10 @@ export async function updateCompanySettingsAction(input: unknown): Promise<{
                 vatNumber: updated.vatNumber,
                 contactEmail: updated.contactEmail,
                 contactPhone: updated.contactPhone,
+                socialFacebook: updated.socialFacebook,
+                socialX: updated.socialX,
+                socialLinkedin: updated.socialLinkedin,
+                socialInstagram: updated.socialInstagram,
             },
             error: null,
         };

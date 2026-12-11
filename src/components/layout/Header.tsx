@@ -39,7 +39,12 @@ const MotionLink = motion.create(Link);
 
 const NAV_ITEMS = [
     { name: "Accueil", shortName: "Accueil", href: "/", icon: Home },
-    { name: "Services", shortName: "Services", href: "/services", icon: Package },
+    {
+        name: "Services",
+        shortName: "Services",
+        href: "/services",
+        icon: Package,
+    },
     { name: "Flotte", shortName: "Flotte", href: "/flotte", icon: Truck },
     {
         name: "Partenaires",
@@ -133,8 +138,7 @@ export function Header() {
                     </motion.div>
                     <div className="flex flex-col leading-none">
                         <span className="text-foreground text-sm font-extrabold tracking-tight sm:text-base">
-                            HBC{" "}
-                            <span className="text-primary">LOGISTIQUE</span>
+                            HBC <span className="text-primary">LOGISTIQUE</span>
                         </span>
                         <span className="text-secondary-steel hidden text-[10px] font-semibold tracking-widest uppercase sm:block">
                             Côte d&apos;Ivoire
@@ -296,7 +300,7 @@ export function Header() {
                                 </SheetTitle>
 
                                 {/* Drawer Header avec Logo + Sélecteur de Compression */}
-                                <div className="flex items-center justify-between px-5 pt-5 pb-3 pr-14">
+                                <div className="flex items-center justify-between px-5 pt-5 pr-14 pb-3">
                                     <Link
                                         href="/"
                                         onClick={() => setMobileMenuOpen(false)}
@@ -443,7 +447,7 @@ export function Header() {
                                 </div>
 
                                 {/* Drawer Footer */}
-                                <div className="bg-secondary/5 dark:bg-black/20 mt-auto p-5">
+                                <div className="bg-secondary/5 mt-auto p-5 dark:bg-black/20">
                                     <Button
                                         className="from-primary to-primary-accent h-11 w-full rounded-xl bg-linear-to-r text-sm font-semibold text-white shadow-lg shadow-orange-500/20"
                                         asChild

@@ -109,7 +109,8 @@ export function QuotePricingStudio({
 
     const totals = useMemo(() => {
         const subtotalHt = lines.reduce(
-            (sum, line) => sum + (Number.isFinite(line.amountFcfa) ? line.amountFcfa : 0),
+            (sum, line) =>
+                sum + (Number.isFinite(line.amountFcfa) ? line.amountFcfa : 0),
             0
         );
         const vatAmount = includeVat
@@ -328,7 +329,8 @@ export function QuotePricingStudio({
                         <div className="space-y-2">
                             {lines.length === 0 ? (
                                 <div className="bg-muted/20 text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
-                                    Aucun poste chiffré pour le moment. Cliquez sur{" "}
+                                    Aucun poste chiffré pour le moment. Cliquez
+                                    sur{" "}
                                     <span className="text-foreground font-semibold">
                                         Analyser &amp; Chiffrer (IA)
                                     </span>{" "}

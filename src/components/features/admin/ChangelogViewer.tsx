@@ -31,8 +31,7 @@ const CATEGORY_META: Record<
 > = {
     feature: {
         label: "Nouveauté",
-        badgeClass:
-            "border-primary/30 bg-primary/10 text-primary",
+        badgeClass: "border-primary/30 bg-primary/10 text-primary",
         icon: Sparkles,
     },
     security: {
@@ -61,7 +60,10 @@ const CATEGORY_META: Record<
     },
 };
 
-const FILTER_OPTIONS: Array<{ value: "all" | ChangelogCategory; label: string }> = [
+const FILTER_OPTIONS: Array<{
+    value: "all" | ChangelogCategory;
+    label: string;
+}> = [
     { value: "all", label: "Tout" },
     { value: "feature", label: "Nouveautés" },
     { value: "security", label: "Sécurité" },
@@ -117,7 +119,10 @@ export function ChangelogViewer({
                             Journal des évolutions
                         </Badge>
                         {latest && (
-                            <Badge variant="outline" className="font-mono text-xs">
+                            <Badge
+                                variant="outline"
+                                className="font-mono text-xs"
+                            >
                                 v{latest.version} • {latest.key}
                             </Badge>
                         )}
@@ -147,7 +152,12 @@ export function ChangelogViewer({
                             ? "Alertes What's New actives"
                             : "Alertes What's New désactivées"}
                     </Badge>
-                    <Button variant="outline" size="sm" className="gap-1.5" asChild>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5"
+                        asChild
+                    >
                         <Link href="/admin/settings?tab=notifications">
                             <Settings className="h-4 w-4" />
                             Configurer
@@ -202,7 +212,9 @@ export function ChangelogViewer({
                             <Card
                                 key={entry.key}
                                 className={
-                                    idx === 0 && selectedCategory === "all" && !search
+                                    idx === 0 &&
+                                    selectedCategory === "all" &&
+                                    !search
                                         ? "border-primary/35 shadow-sm"
                                         : ""
                                 }

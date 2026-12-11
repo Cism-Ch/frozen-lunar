@@ -92,7 +92,8 @@ describe("Sprint 42: Contact Email Delivery & Gmail SMTP Uptime Probe", () => {
             lastName: "Koné",
             email: "AWA@EXAMPLE.COM",
             phone: "+225 07 01 02 03 04",
-            message: "Bonjour <script>alert(1)</script>, besoin d'un porte-char.",
+            message:
+                "Bonjour <script>alert(1)</script>, besoin d'un porte-char.",
         });
 
         expect(res.error).toBeNull();

@@ -17,17 +17,10 @@ import { logger } from "@/lib/logger";
 import { AdminAlertEmail } from "@/components/emails/AdminAlertEmail";
 
 export type ServiceStatus =
-    | "operational"
-    | "degraded"
-    | "outage"
-    | "unconfigured";
+    "operational" | "degraded" | "outage" | "unconfigured";
 
 export type ServiceCategory =
-    | "core"
-    | "infrastructure"
-    | "ai"
-    | "messaging"
-    | "maps";
+    "core" | "infrastructure" | "ai" | "messaging" | "maps";
 
 export interface ServiceHealthItem {
     id: string;
@@ -72,8 +65,8 @@ export function isRedisConfigured(): boolean {
 function isTigrisConfigured(): boolean {
     return Boolean(
         process.env.TIGRIS_STORAGE_ACCESS_KEY_ID?.trim() &&
-            process.env.TIGRIS_STORAGE_SECRET_ACCESS_KEY?.trim() &&
-            process.env.TIGRIS_BUCKET_NAME?.trim()
+        process.env.TIGRIS_STORAGE_SECRET_ACCESS_KEY?.trim() &&
+        process.env.TIGRIS_BUCKET_NAME?.trim()
     );
 }
 
@@ -196,7 +189,10 @@ async function probeUpstashRedis(): Promise<ServiceHealthItem> {
         };
     } catch (err: unknown) {
         const msg = err instanceof Error ? err.message.toLowerCase() : "";
-        const isAuthErr = msg.includes("401") || msg.includes("unauthorized") || msg.includes("wrongpass");
+        const isAuthErr =
+            msg.includes("401") ||
+            msg.includes("unauthorized") ||
+            msg.includes("wrongpass");
         return {
             id: "upstash-redis",
             name: "Upstash Redis",
@@ -258,7 +254,10 @@ async function probeUpstashQStash(): Promise<ServiceHealthItem> {
             name: "Upstash QStash",
             category: "infrastructure",
             critical: false,
-            status: res.status === 401 || res.status === 403 ? "degraded" : "outage",
+            status:
+                res.status === 401 || res.status === 403
+                    ? "degraded"
+                    : "outage",
             latencyMs,
             message:
                 res.status === 401 || res.status === 403
@@ -384,7 +383,8 @@ async function probeResend(): Promise<ServiceHealthItem> {
                     critical: true,
                     status: "operational",
                     latencyMs,
-                    message: "Clé d'envoi Resend active (portée envoi uniquement).",
+                    message:
+                        "Clé d'envoi Resend active (portée envoi uniquement).",
                     checkedAt,
                 };
             }
@@ -437,7 +437,8 @@ async function probeGmailSmtp(): Promise<ServiceHealthItem> {
             critical: false,
             status: "unconfigured",
             latencyMs: null,
-            message: "Relais Gmail SMTP non configuré (GMAIL_USER / GMAIL_APP_PASSWORD).",
+            message:
+                "Relais Gmail SMTP non configuré (GMAIL_USER / GMAIL_APP_PASSWORD).",
             checkedAt,
         };
     }

@@ -132,7 +132,7 @@ export function PartnerBenefitsSection() {
                 {BENEFITS.map((item) => (
                     <Card
                         key={item.title}
-                        className="border-border/70 bg-card/80 shadow-xs transition-all hover:border-primary/40"
+                        className="border-border/70 bg-card/80 hover:border-primary/40 shadow-xs transition-all"
                     >
                         <CardContent className="space-y-2.5 p-5">
                             <div className="bg-primary/10 text-primary inline-flex h-10 w-10 items-center justify-center rounded-xl">
@@ -164,7 +164,7 @@ export function PartnerBenefitsSection() {
                         </Badge>
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 gap-6 p-5 lg:grid-cols-12 lg:items-center sm:p-6">
+                <CardContent className="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-12 lg:items-center">
                     {/* Contrôles gauche */}
                     <div className="space-y-5 lg:col-span-7">
                         {/* Type d'engin */}

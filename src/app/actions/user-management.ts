@@ -403,8 +403,7 @@ export async function reviewClientKycDocumentAction(input: {
         await prisma.companyProfile.update({
             where: { userId: parsed.data.userId },
             data: {
-                savedAddresses:
-                    serialized as unknown as Prisma.InputJsonValue,
+                savedAddresses: serialized as unknown as Prisma.InputJsonValue,
             },
         });
 

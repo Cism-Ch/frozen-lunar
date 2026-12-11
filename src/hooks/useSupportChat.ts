@@ -469,8 +469,7 @@ export function useSupportChat(onClose: () => void) {
                     );
                 }
 
-                const quoteRef =
-                    result.quote.trackingCode || result.quote.id;
+                const quoteRef = result.quote.trackingCode || result.quote.id;
 
                 setChatItems((prev) => [
                     ...prev,
@@ -678,8 +677,7 @@ export function useSupportChat(onClose: () => void) {
                         }
 
                         if (
-                            aiResult.data.suggestedAction ===
-                            "start_quote_flow"
+                            aiResult.data.suggestedAction === "start_quote_flow"
                         ) {
                             setChatItems((prev) => [
                                 ...prev,
@@ -757,7 +755,10 @@ export function useSupportChat(onClose: () => void) {
                         const m = txt.match(
                             /hbc[-\s]?[0-9a-zA-Z]+(?:-[0-9a-zA-Z]+)*/i
                         );
-                        if (m) detectedRef = m[0].toUpperCase().replace(/\s+/g, "-");
+                        if (m)
+                            detectedRef = m[0]
+                                .toUpperCase()
+                                .replace(/\s+/g, "-");
                     }
                     if (!detectedContact) {
                         const em = txt.match(

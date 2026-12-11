@@ -40,11 +40,16 @@ describe("Defensive Security Hardening (Sprint 24)", () => {
     describe("Binary Magic-Byte Verification (Anti-MIME Spoofing)", () => {
         it("accepte un vrai PDF, PNG, JPEG et WEBP", () => {
             expect(
-                verifyFileMagicBytes(Buffer.from("%PDF-1.7\n..."), "application/pdf")
+                verifyFileMagicBytes(
+                    Buffer.from("%PDF-1.7\n..."),
+                    "application/pdf"
+                )
             ).toBe(true);
             expect(
                 verifyFileMagicBytes(
-                    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+                    Buffer.from([
+                        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+                    ]),
                     "image/png"
                 )
             ).toBe(true);
@@ -63,9 +68,13 @@ describe("Defensive Security Hardening (Sprint 24)", () => {
         });
 
         it("rejette un fichier HTML/JS déguisé en image/png ou application/pdf", () => {
-            const fakeHtml = Buffer.from("<html><script>alert(1)</script></html>");
+            const fakeHtml = Buffer.from(
+                "<html><script>alert(1)</script></html>"
+            );
             expect(verifyFileMagicBytes(fakeHtml, "image/png")).toBe(false);
-            expect(verifyFileMagicBytes(fakeHtml, "application/pdf")).toBe(false);
+            expect(verifyFileMagicBytes(fakeHtml, "application/pdf")).toBe(
+                false
+            );
             expect(verifyFileMagicBytes(fakeHtml, "image/jpeg")).toBe(false);
             expect(verifyFileMagicBytes(fakeHtml, "image/webp")).toBe(false);
         });
@@ -73,7 +82,9 @@ describe("Defensive Security Hardening (Sprint 24)", () => {
 
     describe("Upload Authorization & Path Traversal Defenses", () => {
         it("bloque un non-admin tentant d'obtenir une URL presigned pour fleet-images", async () => {
-            mockRequireAdmin.mockRejectedValueOnce(new Error("Accès administrateur requis"));
+            mockRequireAdmin.mockRejectedValueOnce(
+                new Error("Accès administrateur requis")
+            );
             const res = await getPresignedUploadUrlAction({
                 fileName: "truck.png",
                 fileType: "image/png",
@@ -85,7 +96,10 @@ describe("Defensive Security Hardening (Sprint 24)", () => {
         });
 
         it("bloque toute tentative de path traversal sur getKycDocumentSignedUrlAction", async () => {
-            mockRequireAdmin.mockResolvedValueOnce({ id: "adm-1", role: "admin" });
+            mockRequireAdmin.mockResolvedValueOnce({
+                id: "adm-1",
+                role: "admin",
+            });
             const res = await getKycDocumentSignedUrlAction(
                 "partners-kyc/../../etc/passwd"
             );

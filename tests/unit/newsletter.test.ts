@@ -92,7 +92,9 @@ describe("Sprint 44: End-to-End Newsletter System", () => {
         expect(mockSendTransactionalEmail).toHaveBeenCalledTimes(1);
         const call = mockSendTransactionalEmail.mock.calls[0]?.[0];
         expect(call.to).toEqual(["client@abidjan.ci"]);
-        expect(call.html).toContain("/api/newsletter/unsubscribe?token=tok_1234567890abcdef1234567890");
+        expect(call.html).toContain(
+            "/api/newsletter/unsubscribe?token=tok_1234567890abcdef1234567890"
+        );
     });
 
     it("handles duplicate active subscription idempotently without re-sending welcome email", async () => {

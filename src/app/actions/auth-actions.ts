@@ -144,7 +144,11 @@ export async function requestPasswordResetAction(
                 });
                 logger.info(
                     `📧 [RESET PASSWORD] Courriel de réinitialisation envoyé à ${user.email} (${emailRes.provider})`,
-                    { email: user.email, role: userRole, provider: emailRes.provider }
+                    {
+                        email: user.email,
+                        role: userRole,
+                        provider: emailRes.provider,
+                    }
                 );
             } else {
                 logger.warn(

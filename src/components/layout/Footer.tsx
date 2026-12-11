@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
     Truck,
@@ -18,6 +18,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { COMPANY_CONFIG } from "@/lib/company-config";
 import { subscribeNewsletterAction } from "@/app/actions/newsletter-actions";
+import {
+    getPublicSocialLinksAction,
+    type PublicSocialLinks,
+} from "@/app/actions/settings-actions";
 
 function XIcon({ className }: { className?: string }) {
     return (
@@ -38,6 +42,54 @@ export function Footer() {
     const [newsletterTrap, setNewsletterTrap] = useState("");
     const [subscribing, setSubscribing] = useState(false);
     const [subscribed, setSubscribed] = useState(false);
+    const [socialLinks, setSocialLinks] = useState<PublicSocialLinks>({
+        facebook: null,
+        x: null,
+        linkedin: null,
+        instagram: null,
+    });
+
+    useEffect(() => {
+        let active = true;
+        async function loadSocials() {
+            const res = await getPublicSocialLinksAction();
+            if (active && res.data) {
+                setSocialLinks(res.data);
+            }
+        }
+        void loadSocials();
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    const activeSocialItems = [
+        {
+            icon: Facebook,
+            href: socialLinks.facebook,
+            label: "Facebook",
+        },
+        {
+            icon: XIcon,
+            href: socialLinks.x,
+            label: "X",
+        },
+        {
+            icon: Linkedin,
+            href: socialLinks.linkedin,
+            label: "LinkedIn",
+        },
+        {
+            icon: Instagram,
+            href: socialLinks.instagram,
+            label: "Instagram",
+        },
+    ].filter(
+        (
+            item
+        ): item is { icon: typeof Facebook; href: string; label: string } =>
+            Boolean(item.href)
+    );
 
     const handleNewsletterSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -90,36 +142,23 @@ export function Footer() {
                             logistiques complètes pour professionnels et
                             particuliers.
                         </p>
-                        {/* Social Links */}
-                        <div className="flex justify-center gap-2 sm:justify-start">
-                            {[
-                                {
-                                    icon: Facebook,
-                                    href: "#",
-                                    label: "Facebook",
-                                },
-                                { icon: XIcon, href: "#", label: "X" },
-                                {
-                                    icon: Linkedin,
-                                    href: "#",
-                                    label: "LinkedIn",
-                                },
-                                {
-                                    icon: Instagram,
-                                    href: "#",
-                                    label: "Instagram",
-                                },
-                            ].map((social) => (
-                                <Link
-                                    key={social.label}
-                                    href={social.href}
-                                    aria-label={`Suivez-nous sur ${social.label}`}
-                                    className="bg-muted hover:bg-primary/10 hover:text-primary group border-border/50 flex h-11 min-h-[44px] w-11 min-w-[44px] items-center justify-center rounded-lg border transition-all focus-visible:ring-2 focus-visible:outline-none"
-                                >
-                                    <social.icon className="h-4 w-4 transition-transform group-hover:scale-110" />
-                                </Link>
-                            ))}
-                        </div>
+                        {/* Social Links — affichés uniquement si configurés dans /admin/settings */}
+                        {activeSocialItems.length > 0 && (
+                            <div className="flex justify-center gap-2 sm:justify-start">
+                                {activeSocialItems.map((social) => (
+                                    <a
+                                        key={social.label}
+                                        href={social.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={`Suivez-nous sur ${social.label}`}
+                                        className="bg-muted hover:bg-primary/10 hover:text-primary group border-border/50 flex h-11 min-h-[44px] w-11 min-w-[44px] items-center justify-center rounded-lg border transition-all focus-visible:ring-2 focus-visible:outline-none"
+                                    >
+                                        <social.icon className="h-4 w-4 transition-transform group-hover:scale-110" />
+                                    </a>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     {/* Services */}
@@ -189,6 +228,10 @@ export function Footer() {
                                     href: "/legal/mentions-legales",
                                 },
                                 { name: "CGV", href: "/legal/cgv" },
+                                {
+                                    name: "Charte Qualité & Sécurité",
+                                    href: "/legal/charte-qualite-securite",
+                                },
                                 {
                                     name: "Espace Admin",
                                     href: "/admin/dashboard",
@@ -303,11 +346,18 @@ export function Footer() {
                     </div>
                 </div>
 
-                {/* Bottom Bar */}
-                <div className="mt-12 border-t pt-8 text-center">
+                {/* Bottom Bar — Copyright officiel & signature */}
+                <div className="mt-12 flex flex-col items-center justify-between gap-2 border-t pt-8 text-center sm:flex-row sm:text-left">
                     <p className="text-muted-foreground text-sm text-balance">
-                        © {currentYear} HBC Service Cash Logistique Immobilière.
-                        Tous droits réservés.
+                        © {currentYear} {COMPANY_CONFIG.legalName}. Tous droits
+                        réservés.
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                        Abidjan, Côte d&apos;Ivoire (OHADA / ARTCI) • Conçu
+                        &amp; développé par{" "}
+                        <span className="text-foreground font-semibold">
+                            Cism-Ch
+                        </span>
                     </p>
                 </div>
             </div>

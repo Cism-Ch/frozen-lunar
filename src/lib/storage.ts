@@ -92,9 +92,12 @@ export async function uploadBufferToStorage(
     contentType: string
 ): Promise<{ storedInS3: boolean; key: string }> {
     if (!hasTigrisConfig) {
-        logger.info("ℹ️ Tigris non configuré. Upload serveur simulé en local.", {
-            key,
-        });
+        logger.info(
+            "ℹ️ Tigris non configuré. Upload serveur simulé en local.",
+            {
+                key,
+            }
+        );
         return { storedInS3: false, key };
     }
 

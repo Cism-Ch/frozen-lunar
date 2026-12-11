@@ -8,7 +8,13 @@ import {
     CardTitle,
     CardDescription,
 } from "@/components/ui/card";
-import { FileText, TrendingUp, Clock, CheckCircle, Banknote } from "lucide-react";
+import {
+    FileText,
+    TrendingUp,
+    Clock,
+    CheckCircle,
+    Banknote,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Quote } from "@/lib/quote-storage";

@@ -1,232 +1,232 @@
 {
-  "schemaVersion": 1,
-  "freshnessWindowDays": 14,
-  "entries": [
-    {
-      "key": "rel-2026-12-s58-59",
-      "version": "1.17.0",
-      "sprint": "Sprints 58–59",
-      "publishedAt": "2026-12-04T18:40:00Z",
-      "category": "improvement",
-      "title": "Copilote IA Admin Fiabilisé (10 Outils) & Refonte Espace Client (Cartes Devis + Chat Séparé)",
-      "summary": "Fiabilisation complète du Copilote IA Admin (résolution tolérante des codes HBC-..., mémoire 6 tours, 10 actions récurrentes confirmées) et refonte UX de l'Espace Client (cartes devis responsives, bouton « Dupliquer ce devis » et séparation stricte Chat Client / Console Opérateur Admin).",
-      "highlights": [
-        "Copilote IA Admin (/admin/assistant) : résolveur tolérant HBC-YYYY-HHMMSS-XXXXXX / court / CUID, contexte élargi (devis, flotte, partenaires, messages non lus, avis clients, IP bloquées 24h) et 10 outils confirmés par modale (dont validation/refus/remise en attente avec email invariant).",
-        "Chat Suivi Dossier (OrderChat) : séparation stricte côté serveur anti-usurpation (asRole) et interfaces distinctes entre la Messagerie Client (« Assistant HBC 24/7 », bouton « Parler à un conseiller humain ») et la Console Opérateur Admin (prise de main + 3 réponses rapides).",
-        "Espace Client : cartes devis restructurées en 3 zones responsives avec QuoteStatusBadge uniforme et renommage intuitif du bouton en « Dupliquer ce devis »."
-      ]
-    },
-    {
-      "key": "rel-2026-12-s56-57",
-      "version": "1.16.0",
-      "sprint": "Sprints 56–57",
-      "publishedAt": "2026-12-04T10:07:00Z",
-      "category": "improvement",
-      "title": "Badges de Statut Uniformes & Emails Clients Invariants (Validé / Refusé / En attente)",
-      "summary": "Harmonisation responsive des badges de statut (hauteur/largeur uniformes, scaling fluide, zéro retour à la ligne) et automatisation complète des notifications email devis via notre template React Email invariant.",
-      "highlights": [
-        "Composant Badge (shadcn/ui) uniformisé : hauteur fixe, scaling fluide clamp(), whitespace-nowrap et largeurs homogènes sur tous les statuts (plus de retour sur 2 lignes pour « En attente »).",
-        "Envoi automatique du template officiel QuoteStatusUpdateEmail lors de toute décision admin (Validé, Refusé ou Remis en attente avec cause) avec persistance du statut réel de livraison.",
-        "Remplacement des 2 boutons de brouillon IA par la carte QuoteEmailDeliveryCard (statut réel Envoyé/Échec + renvoi en 1 clic) et modale de motif renforcée (cause obligatoire pour la remise en attente)."
-      ]
-    },
-    {
-      "key": "rel-2026-12-s54",
-      "version": "1.15.0",
-      "sprint": "Sprint 54",
-      "publishedAt": "2026-12-01T18:53:00Z",
-      "category": "improvement",
-      "title": "Migration Prisma 7.10.1 & Driver Adapter PostgreSQL (@prisma/adapter-pg)",
-      "summary": "Passage complet sans régression de Prisma 6 vers Prisma 7.10.1 (zéro binaire Rust, bundle serverless allégé, pool PostgreSQL optimisé pour Supabase et 0 CVE en production).",
-      "highlights": [
-        "Refonte du singleton DB (src/lib/prisma.ts) sur pg.Pool + @prisma/adapter-pg et ajout de prisma.config.ts sans blocage postinstall.",
-        "Nouveau générateur TypeScript prisma-client vers generated/prisma/ avec séparation propre client/browser sur les 30 fichiers de la codebase.",
-        "Mise à jour des scripts admin (check:db autonome sur pg.Pool, scripts tsx avec masquage mot de passe), CI GitHub Actions en Node 22 et 0 CVE prod."
-      ]
-    },
-    {
-      "key": "rel-2026-12-s51-53",
-      "version": "1.14.0",
-      "sprint": "Sprints 51–53",
-      "publishedAt": "2026-12-01T18:15:00Z",
-      "category": "security",
-      "title": "Bouclier Auth & RLS Supabase, Honeypot Anti-Bot, 0 CVE & Console Déblocage IP",
-      "summary": "Durcissement complet de la sécurité en production : protection anti-bruteforce Better-Auth, verrouillage RLS 100% Supabase, piège Honeypot invisible, 0 CVE prod, console admin de déblocage 24h et alertes connexion admin nouvelle IP.",
-      "highlights": [
-        "Bouclier 3 paliers sur /api/auth/[...all] (sign-in, sign-up, reset) + trustedOrigins explicites et verrouillage ROW LEVEL SECURITY sur 100% des tables Supabase.",
-        "Honeypot invisible sans friction sur Contact et Newsletter + assainissement complet des dépendances (de 40 vulnérabilités à 0 CVE en production).",
-        "Console admin « Sécurité & IP Bloquées (24h) » sur /admin/status avec déblocage en 1 clic, et alerte email automatique lors d'une connexion admin depuis une nouvelle IP."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s50",
-      "version": "1.13.0",
-      "sprint": "Sprint 50",
-      "publishedAt": "2026-11-30T19:55:00Z",
-      "category": "security",
-      "title": "Rate-Limiting Progressif 3 Paliers (Cooldown + Ban 24h) & Durcissement S3",
-      "summary": "Protection anti-abus graduée sur tous les formulaires critiques et alignement complet de la sécurité des uploads Tigris S3.",
-      "highlights": [
-        "Moteur 3 paliers Upstash Redis : fenêtre normale -> cooldown 2 min -> cooldown 15 min -> blocage 24h au 3e strike.",
-        "Upload S3 unifié (/api/upload + presigned URLs) : plafond 4 Mo, 12/10m, 40/24h, rejet Content-Length 413, extensions forcées par MIME et clés UUID.",
-        "Double protection IP + email sur les candidatures partenaires et plafonds journaliers sur Devis, Contact, Reset mot de passe, Newsletter et Avis."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s49",
-      "version": "1.12.0",
-      "sprint": "Sprint 49",
-      "publishedAt": "2026-11-28T00:30:00Z",
-      "category": "improvement",
-      "title": "Devis assisté dans le Chat : Carte/GPS intégrée, Auto-remplissage & Fin de discussion",
-      "summary": "Refonte complète de l'expérience devis guidé dans le chat : zéro emoji ou étoile brute, sélection de localisation par carte/GPS, auto-remplissage profil et confirmation de clôture.",
-      "highlights": [
-        "Rendu typographique propre (gras sans étoiles `*` ni emojis bruts) et carte récapitulative structurée.",
-        "Intégration directe de LocationPicker (carte OpenStreetMap, GPS, recherche et adresses enregistrées) dans le chat.",
-        "Auto-remplissage en 1 clic des coordonnées du profil client connecté et créneaux de date rapides.",
-        "Conclusion chaleureuse après enregistrement du devis avec choix explicite de clôturer ou poser une autre question."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s47-48",
-      "version": "1.11.0",
-      "sprint": "Sprints 47-48",
-      "publishedAt": "2026-11-27T10:35:00Z",
-      "category": "feature",
-      "title": "Chat Support Ultra-Résilient (NVIDIA 3.5) & Collecte d'Avis Clients",
-      "summary": "Cascade IA anti-Mode Robot avec circuit-breaker 60s, médiation souple des conflits et collecte confirmée d'avis clients classés par labels et tags dans /admin/feedback.",
-      "highlights": [
-        "Circuit-breaker 60s Gemini -> bascule rapide (<2s) vers NVIDIA Nemotron 3.5 Lightning / Super VL.",
-        "Persona souple sur les sujets connexes (port, chantier, litiges) avec recadrage poli hors-sujet.",
-        "Collecte d'avis dans le chat après confirmation explicite de l'utilisateur (label + tags contextuels).",
-        "Nouveau menu dédié 'Avis & Retours' (/admin/feedback) avec filtres labels/tags et alertes cloche."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s45",
-      "version": "1.10.0",
-      "sprint": "Sprint 45",
-      "publishedAt": "2026-11-26T06:30:00Z",
-      "category": "feature",
-      "title": "Notifications pilotées, Changelog Admin & Modale What's New",
-      "summary": "Les préférences de notifications contrôlent désormais réellement les alertes, accompagnées d'un changelog JSON consultable et d'une nouvelle interface Paramètres.",
-      "highlights": [
-        "Branchement effectif de notifyNewQuoteEmail et notifySystemUpdates sur les alertes devis, uptime et mises à jour.",
-        "Nouvelle page /admin/changelog alimentée par un JSON structuré à clé unique.",
-        "Badge '!' What's New dans le header admin avec tooltip et modale dédiée.",
-        "Refonte visuelle complète de /admin/settings avec badges d'état actifs/inactifs."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s44",
-      "version": "1.9.0",
-      "sprint": "Sprint 44",
-      "publishedAt": "2026-11-26T01:30:00Z",
-      "category": "feature",
-      "title": "Système Newsletter complet & Campagnes Admin",
-      "summary": "Collecte d'abonnés depuis le footer, email de bienvenue HBC, désinscription en 1 clic et diffusion de campagnes depuis l'administration.",
-      "highlights": [
-        "Table PostgreSQL newsletter_subscriber avec jeton unique de désinscription.",
-        "Formulaire Newsletter fonctionnel dans le footer avec validation Zod et rate-limiting.",
-        "Nouvel onglet Newsletter dans /admin/contacts avec export CSV et envoi de campagnes."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s43",
-      "version": "1.8.0",
-      "sprint": "Sprint 43",
-      "publishedAt": "2026-11-26T01:15:00Z",
-      "category": "improvement",
-      "title": "Agent Chat Support humain, suivi réel en base & fiches visuelles IA",
-      "summary": "Refonte complète de l'assistant support : réponses chaleureuses, auto-guérison Gemini/OpenRouter et vérification réelle des devis HBC en base.",
-      "highlights": [
-        "Cascade automatique Gemini (3.1 Flash Lite -> 3.5 Flash) et OpenRouter sans bascule prématurée en Mode Robot.",
-        "Vérification réelle en PostgreSQL des références HBC-... avec contrôle d'identité email/téléphone.",
-        "Déclenchement des cartes visuelles (TutorialCard) directement par l'IA."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s42",
-      "version": "1.7.0",
-      "sprint": "Sprint 42",
-      "publishedAt": "2026-11-25T22:50:00Z",
-      "category": "fix",
-      "title": "Envoi réel des emails /contact & sonde Gmail SMTP sur l'Uptime",
-      "summary": "Les messages de contact déclenchent désormais un email admin et un accusé visiteur, et la console Uptime supervise Gmail SMTP en direct.",
-      "highlights": [
-        "Alerte admin (replyTo visiteur) + accusé de réception HTML HBC via Resend/Gmail SMTP.",
-        "Sonde SMTP live (nodemailer.verify) ajoutée dans /api/health et /admin/status.",
-        "Bouton de test email activé dès que Resend ou Gmail SMTP est configuré."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s41",
-      "version": "1.6.0",
-      "sprint": "Sprint 41",
-      "publishedAt": "2026-11-25T21:45:00Z",
-      "category": "feature",
-      "title": "Simulateur Partenaires FCFA & Dispatch Partenaire sur les Devis",
-      "summary": "Les transporteurs estiment leurs gains mensuels sur /partenaires et l'admin affecte un partenaire agréé directement sur chaque devis.",
-      "highlights": [
-        "Simulateur interactif de revenus nets FCFA par catégorie de véhicule et rotations/mois.",
-        "Widget Dispatch Partenaire dans /admin/quotes/[id] avec calcul auto de marge HBC.",
-        "Envoi de fiche mission en 1 clic par WhatsApp ou Email et masquage strict de la marge côté client."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s39-40",
-      "version": "1.5.0",
-      "sprint": "Sprints 39-40",
-      "publishedAt": "2026-11-25T18:00:00Z",
-      "category": "security",
-      "title": "Durcissement Sécurité, Headers HTTP & Requêtes DB bornées",
-      "summary": "Renforcement des en-têtes de sécurité, rate-limiting étendu, plafonnement des requêtes Prisma et optimisation images AVIF/WebP.",
-      "highlights": [
-        "Headers COOP/CORP, suppression X-Powered-By et rate-limiting sur /api/admin/check et KYC.",
-        "Plafonnement explicite (take) sur toutes les requêtes admin et client.",
-        "Activation des formats d'image Next.js AVIF et WebP."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s37-38",
-      "version": "1.4.0",
-      "sprint": "Sprints 37-38",
-      "publishedAt": "2026-11-25T14:00:00Z",
-      "category": "feature",
-      "title": "File de validation KYC Admin, Badge Profil Validé & LocationPicker",
-      "summary": "Suivi des pièces d'identité/entreprise dans l'espace client, relance 1/jour vers l'admin et file de validation intuitive sur /admin/users.",
-      "highlights": [
-        "Composant KycValidationQueue dédié sur /admin/users avec filtres et validation/refus en ligne.",
-        "Anneau vert et badge 'Profil validé' dans l'Espace Client dès validation KYC.",
-        "Connexion du LocationPicker aux adresses favorites et lieux par défaut du profil."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s35-36",
-      "version": "1.3.0",
-      "sprint": "Sprints 35-36",
-      "publishedAt": "2026-11-25T09:00:00Z",
-      "category": "improvement",
-      "title": "Templates Email Charte HBC & Résilience Parcours Devis Chat",
-      "summary": "Harmonisation visuelle des emails clients/admin sur la charte HBC Logistique et sécurisation du parcours devis dans le chat.",
-      "highlights": [
-        "Refonte des 3 templates React Email aux couleurs #001F3D / #FF7C24.",
-        "Annulation propre mid-flow ('annuler'/'stop') et parsing des dates françaises dans le chat."
-      ]
-    },
-    {
-      "key": "rel-2026-11-s32-34",
-      "version": "1.2.0",
-      "sprint": "Sprints 32-34",
-      "publishedAt": "2026-11-24T22:00:00Z",
-      "category": "performance",
-      "title": "Lazy-loading PDF, Index Prisma & Cache Redis Flotte",
-      "summary": "Réduction du bundle client initial (~350 Ko économisés), indexation base de données et mise en cache fail-open de la flotte publique.",
-      "highlights": [
-        "Chargement dynamique à la demande de jsPDF sur les pages devis client et admin.",
-        "Index composites Prisma sur Quote, QuoteHistory, ContactMessage, PartnerApplication et Vehicle.",
-        "Cache Upstash Redis (120s TTL) pour le catalogue flotte public."
-      ]
-    }
-  ]
+    "schemaVersion": 1,
+    "freshnessWindowDays": 14,
+    "entries": [
+        {
+            "key": "rel-2026-12-s58-59",
+            "version": "1.17.0",
+            "sprint": "Sprints 58–59",
+            "publishedAt": "2026-12-04T18:40:00Z",
+            "category": "improvement",
+            "title": "Copilote IA Admin Fiabilisé (10 Outils) & Refonte Espace Client (Cartes Devis + Chat Séparé)",
+            "summary": "Fiabilisation complète du Copilote IA Admin (résolution tolérante des codes HBC-..., mémoire 6 tours, 10 actions récurrentes confirmées) et refonte UX de l'Espace Client (cartes devis responsives, bouton « Dupliquer ce devis » et séparation stricte Chat Client / Console Opérateur Admin).",
+            "highlights": [
+                "Copilote IA Admin (/admin/assistant) : résolveur tolérant HBC-YYYY-HHMMSS-XXXXXX / court / CUID, contexte élargi (devis, flotte, partenaires, messages non lus, avis clients, IP bloquées 24h) et 10 outils confirmés par modale (dont validation/refus/remise en attente avec email invariant).",
+                "Chat Suivi Dossier (OrderChat) : séparation stricte côté serveur anti-usurpation (asRole) et interfaces distinctes entre la Messagerie Client (« Assistant HBC 24/7 », bouton « Parler à un conseiller humain ») et la Console Opérateur Admin (prise de main + 3 réponses rapides).",
+                "Espace Client : cartes devis restructurées en 3 zones responsives avec QuoteStatusBadge uniforme et renommage intuitif du bouton en « Dupliquer ce devis »."
+            ]
+        },
+        {
+            "key": "rel-2026-12-s56-57",
+            "version": "1.16.0",
+            "sprint": "Sprints 56–57",
+            "publishedAt": "2026-12-04T10:07:00Z",
+            "category": "improvement",
+            "title": "Badges de Statut Uniformes & Emails Clients Invariants (Validé / Refusé / En attente)",
+            "summary": "Harmonisation responsive des badges de statut (hauteur/largeur uniformes, scaling fluide, zéro retour à la ligne) et automatisation complète des notifications email devis via notre template React Email invariant.",
+            "highlights": [
+                "Composant Badge (shadcn/ui) uniformisé : hauteur fixe, scaling fluide clamp(), whitespace-nowrap et largeurs homogènes sur tous les statuts (plus de retour sur 2 lignes pour « En attente »).",
+                "Envoi automatique du template officiel QuoteStatusUpdateEmail lors de toute décision admin (Validé, Refusé ou Remis en attente avec cause) avec persistance du statut réel de livraison.",
+                "Remplacement des 2 boutons de brouillon IA par la carte QuoteEmailDeliveryCard (statut réel Envoyé/Échec + renvoi en 1 clic) et modale de motif renforcée (cause obligatoire pour la remise en attente)."
+            ]
+        },
+        {
+            "key": "rel-2026-12-s54",
+            "version": "1.15.0",
+            "sprint": "Sprint 54",
+            "publishedAt": "2026-12-01T18:53:00Z",
+            "category": "improvement",
+            "title": "Migration Prisma 7.10.1 & Driver Adapter PostgreSQL (@prisma/adapter-pg)",
+            "summary": "Passage complet sans régression de Prisma 6 vers Prisma 7.10.1 (zéro binaire Rust, bundle serverless allégé, pool PostgreSQL optimisé pour Supabase et 0 CVE en production).",
+            "highlights": [
+                "Refonte du singleton DB (src/lib/prisma.ts) sur pg.Pool + @prisma/adapter-pg et ajout de prisma.config.ts sans blocage postinstall.",
+                "Nouveau générateur TypeScript prisma-client vers generated/prisma/ avec séparation propre client/browser sur les 30 fichiers de la codebase.",
+                "Mise à jour des scripts admin (check:db autonome sur pg.Pool, scripts tsx avec masquage mot de passe), CI GitHub Actions en Node 22 et 0 CVE prod."
+            ]
+        },
+        {
+            "key": "rel-2026-12-s51-53",
+            "version": "1.14.0",
+            "sprint": "Sprints 51–53",
+            "publishedAt": "2026-12-01T18:15:00Z",
+            "category": "security",
+            "title": "Bouclier Auth & RLS Supabase, Honeypot Anti-Bot, 0 CVE & Console Déblocage IP",
+            "summary": "Durcissement complet de la sécurité en production : protection anti-bruteforce Better-Auth, verrouillage RLS 100% Supabase, piège Honeypot invisible, 0 CVE prod, console admin de déblocage 24h et alertes connexion admin nouvelle IP.",
+            "highlights": [
+                "Bouclier 3 paliers sur /api/auth/[...all] (sign-in, sign-up, reset) + trustedOrigins explicites et verrouillage ROW LEVEL SECURITY sur 100% des tables Supabase.",
+                "Honeypot invisible sans friction sur Contact et Newsletter + assainissement complet des dépendances (de 40 vulnérabilités à 0 CVE en production).",
+                "Console admin « Sécurité & IP Bloquées (24h) » sur /admin/status avec déblocage en 1 clic, et alerte email automatique lors d'une connexion admin depuis une nouvelle IP."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s50",
+            "version": "1.13.0",
+            "sprint": "Sprint 50",
+            "publishedAt": "2026-11-30T19:55:00Z",
+            "category": "security",
+            "title": "Rate-Limiting Progressif 3 Paliers (Cooldown + Ban 24h) & Durcissement S3",
+            "summary": "Protection anti-abus graduée sur tous les formulaires critiques et alignement complet de la sécurité des uploads Tigris S3.",
+            "highlights": [
+                "Moteur 3 paliers Upstash Redis : fenêtre normale -> cooldown 2 min -> cooldown 15 min -> blocage 24h au 3e strike.",
+                "Upload S3 unifié (/api/upload + presigned URLs) : plafond 4 Mo, 12/10m, 40/24h, rejet Content-Length 413, extensions forcées par MIME et clés UUID.",
+                "Double protection IP + email sur les candidatures partenaires et plafonds journaliers sur Devis, Contact, Reset mot de passe, Newsletter et Avis."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s49",
+            "version": "1.12.0",
+            "sprint": "Sprint 49",
+            "publishedAt": "2026-11-28T00:30:00Z",
+            "category": "improvement",
+            "title": "Devis assisté dans le Chat : Carte/GPS intégrée, Auto-remplissage & Fin de discussion",
+            "summary": "Refonte complète de l'expérience devis guidé dans le chat : zéro emoji ou étoile brute, sélection de localisation par carte/GPS, auto-remplissage profil et confirmation de clôture.",
+            "highlights": [
+                "Rendu typographique propre (gras sans étoiles `*` ni emojis bruts) et carte récapitulative structurée.",
+                "Intégration directe de LocationPicker (carte OpenStreetMap, GPS, recherche et adresses enregistrées) dans le chat.",
+                "Auto-remplissage en 1 clic des coordonnées du profil client connecté et créneaux de date rapides.",
+                "Conclusion chaleureuse après enregistrement du devis avec choix explicite de clôturer ou poser une autre question."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s47-48",
+            "version": "1.11.0",
+            "sprint": "Sprints 47-48",
+            "publishedAt": "2026-11-27T10:35:00Z",
+            "category": "feature",
+            "title": "Chat Support Ultra-Résilient (NVIDIA 3.5) & Collecte d'Avis Clients",
+            "summary": "Cascade IA anti-Mode Robot avec circuit-breaker 60s, médiation souple des conflits et collecte confirmée d'avis clients classés par labels et tags dans /admin/feedback.",
+            "highlights": [
+                "Circuit-breaker 60s Gemini -> bascule rapide (<2s) vers NVIDIA Nemotron 3.5 Lightning / Super VL.",
+                "Persona souple sur les sujets connexes (port, chantier, litiges) avec recadrage poli hors-sujet.",
+                "Collecte d'avis dans le chat après confirmation explicite de l'utilisateur (label + tags contextuels).",
+                "Nouveau menu dédié 'Avis & Retours' (/admin/feedback) avec filtres labels/tags et alertes cloche."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s45",
+            "version": "1.10.0",
+            "sprint": "Sprint 45",
+            "publishedAt": "2026-11-26T06:30:00Z",
+            "category": "feature",
+            "title": "Notifications pilotées, Changelog Admin & Modale What's New",
+            "summary": "Les préférences de notifications contrôlent désormais réellement les alertes, accompagnées d'un changelog JSON consultable et d'une nouvelle interface Paramètres.",
+            "highlights": [
+                "Branchement effectif de notifyNewQuoteEmail et notifySystemUpdates sur les alertes devis, uptime et mises à jour.",
+                "Nouvelle page /admin/changelog alimentée par un JSON structuré à clé unique.",
+                "Badge '!' What's New dans le header admin avec tooltip et modale dédiée.",
+                "Refonte visuelle complète de /admin/settings avec badges d'état actifs/inactifs."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s44",
+            "version": "1.9.0",
+            "sprint": "Sprint 44",
+            "publishedAt": "2026-11-26T01:30:00Z",
+            "category": "feature",
+            "title": "Système Newsletter complet & Campagnes Admin",
+            "summary": "Collecte d'abonnés depuis le footer, email de bienvenue HBC, désinscription en 1 clic et diffusion de campagnes depuis l'administration.",
+            "highlights": [
+                "Table PostgreSQL newsletter_subscriber avec jeton unique de désinscription.",
+                "Formulaire Newsletter fonctionnel dans le footer avec validation Zod et rate-limiting.",
+                "Nouvel onglet Newsletter dans /admin/contacts avec export CSV et envoi de campagnes."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s43",
+            "version": "1.8.0",
+            "sprint": "Sprint 43",
+            "publishedAt": "2026-11-26T01:15:00Z",
+            "category": "improvement",
+            "title": "Agent Chat Support humain, suivi réel en base & fiches visuelles IA",
+            "summary": "Refonte complète de l'assistant support : réponses chaleureuses, auto-guérison Gemini/OpenRouter et vérification réelle des devis HBC en base.",
+            "highlights": [
+                "Cascade automatique Gemini (3.1 Flash Lite -> 3.5 Flash) et OpenRouter sans bascule prématurée en Mode Robot.",
+                "Vérification réelle en PostgreSQL des références HBC-... avec contrôle d'identité email/téléphone.",
+                "Déclenchement des cartes visuelles (TutorialCard) directement par l'IA."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s42",
+            "version": "1.7.0",
+            "sprint": "Sprint 42",
+            "publishedAt": "2026-11-25T22:50:00Z",
+            "category": "fix",
+            "title": "Envoi réel des emails /contact & sonde Gmail SMTP sur l'Uptime",
+            "summary": "Les messages de contact déclenchent désormais un email admin et un accusé visiteur, et la console Uptime supervise Gmail SMTP en direct.",
+            "highlights": [
+                "Alerte admin (replyTo visiteur) + accusé de réception HTML HBC via Resend/Gmail SMTP.",
+                "Sonde SMTP live (nodemailer.verify) ajoutée dans /api/health et /admin/status.",
+                "Bouton de test email activé dès que Resend ou Gmail SMTP est configuré."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s41",
+            "version": "1.6.0",
+            "sprint": "Sprint 41",
+            "publishedAt": "2026-11-25T21:45:00Z",
+            "category": "feature",
+            "title": "Simulateur Partenaires FCFA & Dispatch Partenaire sur les Devis",
+            "summary": "Les transporteurs estiment leurs gains mensuels sur /partenaires et l'admin affecte un partenaire agréé directement sur chaque devis.",
+            "highlights": [
+                "Simulateur interactif de revenus nets FCFA par catégorie de véhicule et rotations/mois.",
+                "Widget Dispatch Partenaire dans /admin/quotes/[id] avec calcul auto de marge HBC.",
+                "Envoi de fiche mission en 1 clic par WhatsApp ou Email et masquage strict de la marge côté client."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s39-40",
+            "version": "1.5.0",
+            "sprint": "Sprints 39-40",
+            "publishedAt": "2026-11-25T18:00:00Z",
+            "category": "security",
+            "title": "Durcissement Sécurité, Headers HTTP & Requêtes DB bornées",
+            "summary": "Renforcement des en-têtes de sécurité, rate-limiting étendu, plafonnement des requêtes Prisma et optimisation images AVIF/WebP.",
+            "highlights": [
+                "Headers COOP/CORP, suppression X-Powered-By et rate-limiting sur /api/admin/check et KYC.",
+                "Plafonnement explicite (take) sur toutes les requêtes admin et client.",
+                "Activation des formats d'image Next.js AVIF et WebP."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s37-38",
+            "version": "1.4.0",
+            "sprint": "Sprints 37-38",
+            "publishedAt": "2026-11-25T14:00:00Z",
+            "category": "feature",
+            "title": "File de validation KYC Admin, Badge Profil Validé & LocationPicker",
+            "summary": "Suivi des pièces d'identité/entreprise dans l'espace client, relance 1/jour vers l'admin et file de validation intuitive sur /admin/users.",
+            "highlights": [
+                "Composant KycValidationQueue dédié sur /admin/users avec filtres et validation/refus en ligne.",
+                "Anneau vert et badge 'Profil validé' dans l'Espace Client dès validation KYC.",
+                "Connexion du LocationPicker aux adresses favorites et lieux par défaut du profil."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s35-36",
+            "version": "1.3.0",
+            "sprint": "Sprints 35-36",
+            "publishedAt": "2026-11-25T09:00:00Z",
+            "category": "improvement",
+            "title": "Templates Email Charte HBC & Résilience Parcours Devis Chat",
+            "summary": "Harmonisation visuelle des emails clients/admin sur la charte HBC Logistique et sécurisation du parcours devis dans le chat.",
+            "highlights": [
+                "Refonte des 3 templates React Email aux couleurs #001F3D / #FF7C24.",
+                "Annulation propre mid-flow ('annuler'/'stop') et parsing des dates françaises dans le chat."
+            ]
+        },
+        {
+            "key": "rel-2026-11-s32-34",
+            "version": "1.2.0",
+            "sprint": "Sprints 32-34",
+            "publishedAt": "2026-11-24T22:00:00Z",
+            "category": "performance",
+            "title": "Lazy-loading PDF, Index Prisma & Cache Redis Flotte",
+            "summary": "Réduction du bundle client initial (~350 Ko économisés), indexation base de données et mise en cache fail-open de la flotte publique.",
+            "highlights": [
+                "Chargement dynamique à la demande de jsPDF sur les pages devis client et admin.",
+                "Index composites Prisma sur Quote, QuoteHistory, ContactMessage, PartnerApplication et Vehicle.",
+                "Cache Upstash Redis (120s TTL) pour le catalogue flotte public."
+            ]
+        }
+    ]
 }

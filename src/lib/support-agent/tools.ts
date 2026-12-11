@@ -32,8 +32,7 @@ export const escalateSupportTicketSchema = z.object({
 });
 
 export type ToolResult<T> =
-    | { success: true; data: T }
-    | { success: false; error: string };
+    { success: true; data: T } | { success: false; error: string };
 
 const STATUS_LABELS_FR: Record<string, string> = {
     PENDING: "En attente d'étude par notre service d'exploitation",
@@ -47,9 +46,7 @@ const STATUS_LABELS_FR: Record<string, string> = {
  * Exige une double correspondance (référence + email ou téléphone) pour empêcher
  * toute fuite de données personnelles d'un tiers.
  */
-export async function lookupQuoteStatusTool(
-    input: unknown
-): Promise<
+export async function lookupQuoteStatusTool(input: unknown): Promise<
     ToolResult<{
         reference: string;
         status: string;
@@ -79,7 +76,12 @@ export async function lookupQuoteStatusTool(
         const quote = await prisma.quote.findFirst({
             where: {
                 OR: [
-                    { trackingCode: { equals: reference, mode: "insensitive" } },
+                    {
+                        trackingCode: {
+                            equals: reference,
+                            mode: "insensitive",
+                        },
+                    },
                     { id: reference },
                     { id: { startsWith: normalizedRef, mode: "insensitive" } },
                 ],
@@ -124,8 +126,7 @@ export async function lookupQuoteStatusTool(
                 reference: formatQuoteReference(quote),
                 status: quote.status,
                 statusLabel:
-                    STATUS_LABELS_FR[quote.status] ||
-                    "En cours de traitement",
+                    STATUS_LABELS_FR[quote.status] || "En cours de traitement",
                 itemType: quote.itemType,
                 pickupLocation: quote.pickupLocation,
                 dropoffLocation: quote.dropoffLocation,

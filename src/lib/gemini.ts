@@ -26,7 +26,10 @@ const GEMINI_FALLBACK_MODELS = [
 const MODEL_COOLDOWN_MS = 60_000;
 const modelCooldownUntil = new Map<string, number>();
 
-export function isModelCoolingDown(modelName: string, now = Date.now()): boolean {
+export function isModelCoolingDown(
+    modelName: string,
+    now = Date.now()
+): boolean {
     const until = modelCooldownUntil.get(modelName);
     if (!until) return false;
     if (now >= until) {
@@ -604,7 +607,8 @@ export const geminiService = {
     },
 };
 
-export type SupportSuggestedAction = "start_quote_flow" | "contact_human" | null;
+export type SupportSuggestedAction =
+    "start_quote_flow" | "contact_human" | null;
 export type SupportTutorialId =
     | "quote-request"
     | "track-transport"
@@ -653,7 +657,11 @@ export function recoverSupportPayloadFromRawText(rawText: string): unknown {
 
     // Récupération résiliente si un JSON a été tronqué après le champ "message"
     const partialMsgMatch = cleaned.match(/"message"\s*:\s*"((?:[^"\\]|\\.)*)/);
-    if (partialMsgMatch && partialMsgMatch[1] && partialMsgMatch[1].length >= 8) {
+    if (
+        partialMsgMatch &&
+        partialMsgMatch[1] &&
+        partialMsgMatch[1].length >= 8
+    ) {
         try {
             const decoded = JSON.parse(`"${partialMsgMatch[1]}"`) as string;
             if (decoded.trim().length >= 6) {
@@ -779,11 +787,10 @@ function parseSupportAiPayload(
         "services-overview",
         "billing-help",
     ];
-    const suggestedAction: SupportSuggestedAction = validSuggestedActions.includes(
-        String(record.suggestedAction)
-    )
-        ? (record.suggestedAction as "start_quote_flow" | "contact_human")
-        : null;
+    const suggestedAction: SupportSuggestedAction =
+        validSuggestedActions.includes(String(record.suggestedAction))
+            ? (record.suggestedAction as "start_quote_flow" | "contact_human")
+            : null;
     const tutorialId: SupportTutorialId = validTutorialIds.includes(
         String(record.tutorialId)
     )

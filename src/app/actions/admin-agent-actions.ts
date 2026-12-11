@@ -21,10 +21,7 @@ import {
 import { getSystemHealthReport } from "@/lib/health-check";
 import { formatQuoteReference } from "@/lib/tracking-code";
 import { formatFcfaRate, formatQuantityBadge } from "@/lib/fleet-catalog";
-import {
-    listActiveRateLimitBans,
-    unbanRateLimitEntry,
-} from "@/lib/rate-limit";
+import { listActiveRateLimitBans, unbanRateLimitEntry } from "@/lib/rate-limit";
 import {
     extractEmailTokens,
     extractQuoteReferenceTokens,
@@ -76,7 +73,10 @@ const updateQuoteStatusActionSchema = z
         summary: z.string().trim().min(3).max(300),
     })
     .superRefine((val, ctx) => {
-        if (val.status === "PENDING" && (!val.reason || val.reason.length < 3)) {
+        if (
+            val.status === "PENDING" &&
+            (!val.reason || val.reason.length < 3)
+        ) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ["reason"],
@@ -177,7 +177,10 @@ const STATUS_TO_FRENCH_LABEL: Record<
 const WRITE_ACTION_REGEX =
     /\b(valide[rz]?|refuse[rz]?|passe[rz]?|modifie[rz]?|change[rz]?|mets?|mettr?e|renvoi[ey]?|renvoyer|marque[rz]?|d[eé]banni[rs]?|d[eé]bloque[rz]?|ajoute[rz]?|note[rz]?|agr[eé]e[rz]?|r[eé]sou[sd]|archive[rz]?|remet[st]?)\b/i;
 
-function escapeUntrusted(value: string | null | undefined, maxLen = 160): string {
+function escapeUntrusted(
+    value: string | null | undefined,
+    maxLen = 160
+): string {
     return (value || "")
         .replace(/<\/?untrusted_data>/gi, "")
         .replace(/[\u0000-\u001F\u007F]/g, " ")
@@ -283,14 +286,19 @@ export async function askAdminCopilotAction(input: {
             }),
             refTokens.length > 0 || emailTokens.length > 0
                 ? Promise.all([
-                      ...refTokens.slice(0, 3).map((ref) =>
-                          resolveQuoteByRefOrId(ref).catch(() => null)
-                      ),
+                      ...refTokens
+                          .slice(0, 3)
+                          .map((ref) =>
+                              resolveQuoteByRefOrId(ref).catch(() => null)
+                          ),
                       ...emailTokens.slice(0, 2).map((em) =>
                           prisma.quote
                               .findMany({
                                   where: {
-                                      email: { equals: em, mode: "insensitive" },
+                                      email: {
+                                          equals: em,
+                                          mode: "insensitive",
+                                      },
                                   },
                                   orderBy: { date: "desc" },
                                   take: 5,

@@ -86,7 +86,9 @@ export async function POST(request: NextRequest) {
 
         const formData = await request.formData();
         const file = formData.get("file");
-        const rawFolder = String(formData.get("folder") || "attachments").trim();
+        const rawFolder = String(
+            formData.get("folder") || "attachments"
+        ).trim();
 
         if (!(file instanceof File)) {
             return NextResponse.json(

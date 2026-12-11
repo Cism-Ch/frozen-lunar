@@ -148,7 +148,9 @@ describe("assignPartnerToQuoteAction", () => {
         expect(
             updatePayload.supplementaryInfo.partnerAssignment.hbcMarginFcfa
         ).toBe(250_000);
-        expect(mockRevalidatePath).toHaveBeenCalledWith("/admin/quotes/quote-2");
+        expect(mockRevalidatePath).toHaveBeenCalledWith(
+            "/admin/quotes/quote-2"
+        );
     });
 
     it("hides internal partner margin and dispatch audit entries from client quote detail", async () => {

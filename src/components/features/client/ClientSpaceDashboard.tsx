@@ -650,7 +650,9 @@ export function ClientSpaceDashboard() {
                                             <span className="bg-background rounded-md border px-2.5 py-0.5 font-mono text-xs font-bold tracking-tight">
                                                 {q.trackingCode}
                                             </span>
-                                            <QuoteStatusBadge status={q.status} />
+                                            <QuoteStatusBadge
+                                                status={q.status}
+                                            />
                                             {q.threadStatus ===
                                                 "HUMAN_TAKEOVER" && (
                                                 <Badge

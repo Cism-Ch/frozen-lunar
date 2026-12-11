@@ -99,7 +99,9 @@ describe("Quote Management Server Actions", () => {
             expect(result.success).toBe(true);
             if (result.success && result.quote) {
                 expect(result.quote.id).toBe("quote-123");
-                expect(result.quote.trackingCode).toBe("HBC-2026-100000-4K8M2P");
+                expect(result.quote.trackingCode).toBe(
+                    "HBC-2026-100000-4K8M2P"
+                );
                 expect(result.quote.client).toBe("HBC Client");
                 expect(result.quote.status).toBe("En attente");
                 expect(result.quote.source).toBe("form");

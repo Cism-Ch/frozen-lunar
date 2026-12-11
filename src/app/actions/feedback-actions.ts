@@ -18,22 +18,14 @@ const FEEDBACK_LABELS = [
     "AUTRE",
 ] as const;
 
-const FEEDBACK_STATUSES = [
-    "NEW",
-    "IN_REVIEW",
-    "RESOLVED",
-    "ARCHIVED",
-] as const;
+const FEEDBACK_STATUSES = ["NEW", "IN_REVIEW", "RESOLVED", "ARCHIVED"] as const;
 
 export type FeedbackLabelValue = (typeof FEEDBACK_LABELS)[number];
 export type FeedbackStatusValue = (typeof FEEDBACK_STATUSES)[number];
 
 const submitFeedbackSchema = z.object({
     label: z.enum(FEEDBACK_LABELS).default("AUTRE"),
-    tags: z
-        .array(z.string().trim().min(1).max(32))
-        .max(8)
-        .default([]),
+    tags: z.array(z.string().trim().min(1).max(32)).max(8).default([]),
     sentiment: z.enum(["positive", "neutral", "negative"]).default("neutral"),
     summary: z.string().trim().min(5, "Résumé trop court").max(260),
     rawMessage: z.string().trim().min(3, "Message trop court").max(3000),
@@ -64,11 +56,7 @@ export interface CustomerFeedbackDTO {
 function normalizeTags(tags: string[]): string[] {
     const cleaned = tags
         .map((t) =>
-            t
-                .toLowerCase()
-                .replace(/^#+/, "")
-                .replace(/\s+/g, "-")
-                .trim()
+            t.toLowerCase().replace(/^#+/, "").replace(/\s+/g, "-").trim()
         )
         .filter((t) => t.length >= 2 && t.length <= 32);
     return Array.from(new Set(cleaned)).slice(0, 6);

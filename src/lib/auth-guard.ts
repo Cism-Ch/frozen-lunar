@@ -66,14 +66,12 @@ export async function requireQuoteOwnershipOrAdmin(
         return { user, isAdmin: true };
     }
 
-    const matchesId =
-        Boolean(resourceUserId) && resourceUserId === user.id;
+    const matchesId = Boolean(resourceUserId) && resourceUserId === user.id;
     const matchesLegacyUnlinkedEmail =
         !resourceUserId &&
         Boolean(resourceEmail) &&
         Boolean(user.email) &&
-        resourceEmail!.toLowerCase().trim() ===
-            user.email.toLowerCase().trim();
+        resourceEmail!.toLowerCase().trim() === user.email.toLowerCase().trim();
 
     if (!matchesId && !matchesLegacyUnlinkedEmail) {
         throw new Error(

@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
+import { COMPANY_CONFIG } from "@/lib/company-config";
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl =
-        process.env.NEXT_PUBLIC_APP_URL || "https://hbc-logistique.fr";
+    const baseUrl = (
+        process.env.NEXT_PUBLIC_APP_URL || COMPANY_CONFIG.contact.website
+    ).replace(/\/+$/, "");
 
     return {
         rules: [
@@ -12,11 +14,20 @@ export default function robots(): MetadataRoute.Robots {
                     "/",
                     "/about",
                     "/services",
+                    "/flotte",
                     "/devis",
+                    "/partenaires",
                     "/contact",
+                    "/status",
                     "/legal/",
                 ],
-                disallow: ["/admin/", "/api/", "/_next/"],
+                disallow: [
+                    "/admin/",
+                    "/api/",
+                    "/espace-client/",
+                    "/auth/",
+                    "/_next/",
+                ],
             },
         ],
         sitemap: `${baseUrl}/sitemap.xml`,

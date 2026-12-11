@@ -67,7 +67,7 @@ export function HeroSection() {
                     fill
                     priority
                     sizes="100vw"
-                    className="object-cover object-center opacity-55 mix-blend-multiply transition-opacity duration-500 dark:opacity-35 dark:mix-blend-screen dark:invert dark:hue-rotate-180"
+                    className="object-cover object-center opacity-55 mix-blend-multiply transition-opacity duration-500 dark:opacity-35 dark:mix-blend-screen dark:hue-rotate-180 dark:invert"
                 />
                 {/* Fondu progressif haut & bas pour lisibilité éditoriale */}
                 <div className="absolute inset-0 bg-linear-to-b from-[#F2F5F7]/65 via-[#F2F5F7]/20 to-[#F2F5F7] dark:from-[#0B1219]/75 dark:via-[#0B1219]/35 dark:to-[#0B1219]" />
@@ -101,7 +101,7 @@ export function HeroSection() {
                 <FadeIn direction="up" delay={0.1}>
                     <h1 className="text-5xl leading-[0.95] font-extrabold tracking-tighter text-slate-950 uppercase sm:text-7xl md:text-8xl lg:text-[6.25rem] dark:text-white">
                         hbc{" "}
-                        <span className="from-primary via-primary-accent to-amber-500 bg-linear-to-r bg-clip-text text-transparent">
+                        <span className="from-primary via-primary-accent bg-linear-to-r to-amber-500 bg-clip-text text-transparent">
                             logistique
                         </span>
                     </h1>
@@ -182,7 +182,7 @@ export function HeroSection() {
                             <div className="group relative">
                                 <div
                                     aria-hidden="true"
-                                    className="from-primary/25 via-primary-accent/15 to-[#6081A0]/25 dark:to-[#92A9BE]/25 absolute -inset-2 rounded-[2rem] bg-linear-to-tr opacity-80 blur-2xl"
+                                    className="from-primary/25 via-primary-accent/15 absolute -inset-2 rounded-[2rem] bg-linear-to-tr to-[#6081A0]/25 opacity-80 blur-2xl dark:to-[#92A9BE]/25"
                                 />
                                 <div className="relative aspect-[16/10] overflow-hidden rounded-[1.75rem] border border-slate-900/10 bg-white shadow-2xl shadow-slate-900/10 dark:border-[#92A9BE]/25 dark:bg-[#111C27] dark:shadow-black/50">
                                     <Image

@@ -21,7 +21,12 @@ export interface AdminNewIpLoginInput {
 
 export interface AdminNewIpLoginResult {
     alerted: boolean;
-    reason: "missing_ip" | "known_ip" | "first_baseline" | "alert_sent" | "mail_unconfigured";
+    reason:
+        | "missing_ip"
+        | "known_ip"
+        | "first_baseline"
+        | "alert_sent"
+        | "mail_unconfigured";
 }
 
 export function resetAdminKnownIpsForTest(): void {

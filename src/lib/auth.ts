@@ -94,7 +94,11 @@ export const auth = betterAuth({
                     });
                     logger.info(
                         `📧 [RESET PASSWORD] Email envoyé avec succès à ${user.email} (${res.provider})`,
-                        { email: user.email, role: userRole, provider: res.provider }
+                        {
+                            email: user.email,
+                            role: userRole,
+                            provider: res.provider,
+                        }
                     );
                 } else if (process.env.NODE_ENV !== "production") {
                     logger.warn(

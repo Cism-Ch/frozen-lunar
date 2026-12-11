@@ -116,7 +116,9 @@ function formatActionConfirmDetails(action: AdminProposedAction): string {
             "Un email client invariant HBC sera automatiquement envoyé."
         );
     } else if (action.tool === "update_quote_amount") {
-        parts.push(`Devis : ${action.quoteId} • Nouveau montant : ${action.amount}`);
+        parts.push(
+            `Devis : ${action.quoteId} • Nouveau montant : ${action.amount}`
+        );
     } else if (action.tool === "add_quote_note") {
         parts.push(`Devis : ${action.quoteId} • Note : ${action.note}`);
     } else if (action.tool === "resend_quote_email") {
@@ -141,7 +143,9 @@ function formatActionConfirmDetails(action: AdminProposedAction): string {
     } else if (action.tool === "update_feedback_status") {
         parts.push(`Avis : ${action.feedbackId} → ${action.status}`);
     } else if (action.tool === "unban_rate_limit") {
-        parts.push(`Scope : ${action.scope} • Identifiant : ${action.identifier}`);
+        parts.push(
+            `Scope : ${action.scope} • Identifiant : ${action.identifier}`
+        );
     }
     return parts.join(" — ");
 }
@@ -323,7 +327,10 @@ export function AdminCopilotClient() {
                                         <Bot className="text-primary h-3 w-3" />
                                         <span>Copilote IA HBC</span>
                                         {msg.source && (
-                                            <Badge variant="secondary" size="sm">
+                                            <Badge
+                                                variant="secondary"
+                                                size="sm"
+                                            >
                                                 {msg.source}
                                             </Badge>
                                         )}

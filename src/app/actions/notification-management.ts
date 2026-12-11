@@ -27,13 +27,7 @@ import {
  */
 
 export type NotificationType =
-    | "info"
-    | "warning"
-    | "success"
-    | "message"
-    | "quote"
-    | "contact"
-    | "urgent";
+    "info" | "warning" | "success" | "message" | "quote" | "contact" | "urgent";
 
 export interface Notification {
     id: string;
@@ -227,15 +221,16 @@ export async function getNotificationsAction(): Promise<{
 
         const safeCancelled = Array.isArray(cancelledQuotes)
             ? cancelledQuotes.filter(
-                  (q) => q && typeof q.id === "string" && "cancellationReason" in q
+                  (q) =>
+                      q && typeof q.id === "string" && "cancellationReason" in q
               )
             : [];
         const cancelledNotifications: Notification[] = safeCancelled.map(
             (q) => {
                 const ref = formatQuoteReference({
-                id: q.id,
-                trackingCode: q.trackingCode,
-            });
+                    id: q.id,
+                    trackingCode: q.trackingCode,
+                });
                 const key = `cancelled-${q.id}`;
                 return {
                     id: key,
@@ -252,24 +247,22 @@ export async function getNotificationsAction(): Promise<{
             }
         );
 
-        const contactNotifications: Notification[] = unreadMessages.map(
-            (m) => {
-                const key = `contact-${m.id}`;
-                return {
-                    id: key,
-                    title: `Message • ${m.firstName} ${m.lastName}`.trim(),
-                    description:
-                        m.message.length > 75
-                            ? `${m.message.slice(0, 75)}...`
-                            : m.message,
-                    type: "contact",
-                    read: readKeys.has(key),
-                    timestamp: m.createdAt.toISOString(),
-                    href: `/admin/contacts?q=${encodeURIComponent(m.email)}`,
-                    isUrgent: false,
-                };
-            }
-        );
+        const contactNotifications: Notification[] = unreadMessages.map((m) => {
+            const key = `contact-${m.id}`;
+            return {
+                id: key,
+                title: `Message • ${m.firstName} ${m.lastName}`.trim(),
+                description:
+                    m.message.length > 75
+                        ? `${m.message.slice(0, 75)}...`
+                        : m.message,
+                type: "contact",
+                read: readKeys.has(key),
+                timestamp: m.createdAt.toISOString(),
+                href: `/admin/contacts?q=${encodeURIComponent(m.email)}`,
+                isUrgent: false,
+            };
+        });
 
         const partnerNotifications: Notification[] = pendingPartners.map(
             (p) => {
@@ -308,8 +301,7 @@ export async function getNotificationsAction(): Promise<{
             }
         );
 
-        const notifySystemUpdates =
-            systemSettings?.notifySystemUpdates ?? true;
+        const notifySystemUpdates = systemSettings?.notifySystemUpdates ?? true;
         const latestChangelog = getLatestChangelogEntry();
         const isFresh = latestChangelog
             ? isChangelogEntryFresh(latestChangelog)
@@ -319,9 +311,9 @@ export async function getNotificationsAction(): Promise<{
             : "";
         const hasUnreadUpdate = Boolean(
             notifySystemUpdates &&
-                latestChangelog &&
-                isFresh &&
-                !readKeys.has(changelogReadKey)
+            latestChangelog &&
+            isFresh &&
+            !readKeys.has(changelogReadKey)
         );
 
         const systemUpdateNotifications: Notification[] =
@@ -518,7 +510,10 @@ export async function markAllNotificationsAsReadAction(
             keysToPersist = current.notifications.map((n) => n.id);
         }
 
-        if (keysToPersist.length > 0 && prisma.adminNotificationRead?.createMany) {
+        if (
+            keysToPersist.length > 0 &&
+            prisma.adminNotificationRead?.createMany
+        ) {
             await prisma.adminNotificationRead
                 .createMany({
                     data: keysToPersist.map((notificationKey) => ({

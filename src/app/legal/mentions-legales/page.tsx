@@ -115,8 +115,8 @@ export default function MentionsLegalesPage() {
                                     graphismes, interfaces et code applicatif)
                                     est protégé par les accords de
                                     l&apos;Organisation Africaine de la
-                                    Propriété Intellectuelle (OAPI) et les
-                                    lois en vigueur en République de Côte
+                                    Propriété Intellectuelle (OAPI) et les lois
+                                    en vigueur en République de Côte
                                     d&apos;Ivoire. Toute reproduction ou
                                     exploitation sans autorisation écrite
                                     préalable est strictement interdite.
@@ -125,8 +125,8 @@ export default function MentionsLegalesPage() {
 
                             <section>
                                 <h2 className="text-primary mb-4 text-2xl font-bold">
-                                    5. Protection des données personnelles
-                                    (Loi ARTCI n° 2013-450)
+                                    5. Protection des données personnelles (Loi
+                                    ARTCI n° 2013-450)
                                 </h2>
                                 <div className="text-muted-foreground space-y-3 leading-relaxed">
                                     <p>

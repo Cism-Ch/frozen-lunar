@@ -84,7 +84,9 @@ export const QuoteConfirmationEmail = ({
                             </Text>
                             <Hr style={cardHr} />
                             <Text style={itemText}>
-                                <strong style={labelStrong}>Prestation :</strong>{" "}
+                                <strong style={labelStrong}>
+                                    Prestation :
+                                </strong>{" "}
                                 {itemType}
                             </Text>
                             <Text style={itemText}>
@@ -108,9 +110,9 @@ export const QuoteConfirmationEmail = ({
                         </Section>
 
                         <Text style={paragraph}>
-                            Suivez l&apos;avancement de votre dossier, téléchargez
-                            votre devis PDF et échangez directement avec votre
-                            validateur depuis votre Espace Client.
+                            Suivez l&apos;avancement de votre dossier,
+                            téléchargez votre devis PDF et échangez directement
+                            avec votre validateur depuis votre Espace Client.
                         </Text>
 
                         <Section style={buttonContainer}>
@@ -123,9 +125,11 @@ export const QuoteConfirmationEmail = ({
                         </Section>
 
                         <Text style={secondaryNote}>
-                            Besoin d&apos;une précision immédiate ? Contactez notre
-                            exploitation au{" "}
-                            <strong>{COMPANY_CONFIG.contact.phoneDisplay}</strong>{" "}
+                            Besoin d&apos;une précision immédiate ? Contactez
+                            notre exploitation au{" "}
+                            <strong>
+                                {COMPANY_CONFIG.contact.phoneDisplay}
+                            </strong>{" "}
                             ou par retour d&apos;email.
                         </Text>
 

@@ -25,8 +25,7 @@ export interface ReverseGeocodeResult {
 }
 
 export type GeocodingResult<T> =
-    | { success: true; data: T }
-    | { success: false; error: string };
+    { success: true; data: T } | { success: false; error: string };
 
 const photonFeatureSchema = z.object({
     geometry: z.object({
@@ -234,8 +233,7 @@ export async function reverseGeocode(
         const street = [addr?.house_number, addr?.road]
             .filter(Boolean)
             .join(" ");
-        const area =
-            addr?.neighbourhood || addr?.suburb || addr?.city_district;
+        const area = addr?.neighbourhood || addr?.suburb || addr?.city_district;
         const locality = addr?.city || addr?.town || addr?.village;
 
         const structuredParts = [street, area, locality, addr?.country].filter(

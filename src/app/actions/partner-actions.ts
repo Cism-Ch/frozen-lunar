@@ -79,14 +79,18 @@ const partnerApplicationSchema = z
             .max(500),
         operatingZones: z
             .array(z.string().trim().min(1).max(120))
-            .min(1, "Sélectionnez au moins une zone d'intervention en Côte d'Ivoire"),
+            .min(
+                1,
+                "Sélectionnez au moins une zone d'intervention en Côte d'Ivoire"
+            ),
         kycDocumentKeys: z
             .array(
                 z
                     .string()
                     .trim()
                     .refine(
-                        (k) => k.startsWith("partners-kyc/") && !k.includes(".."),
+                        (k) =>
+                            k.startsWith("partners-kyc/") && !k.includes(".."),
                         "Clé de document KYC non autorisée"
                     )
             )
@@ -643,7 +647,8 @@ export async function unassignPartnerFromQuoteAction(quoteId: string): Promise<{
                 history: {
                     create: {
                         action: "Affectation partenaire retirée",
-                        description: "Le partenaire a été dissocié de cette mission.",
+                        description:
+                            "Le partenaire a été dissocié de cette mission.",
                         user: admin.name || admin.email,
                     },
                 },
@@ -702,8 +707,7 @@ export async function sendPartnerMissionEmailAction(quoteId: string): Promise<{
         const supp =
             (quote.supplementaryInfo as Record<string, unknown> | null) || {};
         const assignment = supp.partnerAssignment as
-            | QuotePartnerAssignment
-            | undefined;
+            QuotePartnerAssignment | undefined;
 
         if (!assignment?.email) {
             return {

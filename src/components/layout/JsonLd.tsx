@@ -11,8 +11,8 @@ export function JsonLd() {
         name: COMPANY_CONFIG.legalName,
         alternateName: COMPANY_CONFIG.shortName,
         url: baseUrl,
-        logo: `${baseUrl}/logo.png`,
-        description: `${COMPANY_CONFIG.slogan} — Plateforme digitale de logistique en Côte d'Ivoire spécialisée dans le transport de matériaux, containers, charpentes, machines et modules préfabriqués.`,
+        image: `${baseUrl}/images/hero-freight.jpg`,
+        description: `${COMPANY_CONFIG.slogan} — Plateforme digitale de logistique en Côte d'Ivoire spécialisée dans le transport de matériaux, containers, charpentes, machines, modules préfabriqués et le transport de personnel/passagers (Bus 64 places, Minibus Coaster 30 places).`,
         telephone: COMPANY_CONFIG.contact.phoneDisplay,
         priceRange: COMPANY_CONFIG.currency.symbol,
         address: {
@@ -26,6 +26,7 @@ export function JsonLd() {
             name: COMPANY_CONFIG.address.country,
         },
         serviceType: [
+            "Transport de personnel et de passagers (Bus 64 places, Minibus Coaster 30 places)",
             "Transport de matériaux de construction",
             "Transport de containers maritimes",
             "Transport de charpentes métalliques & bois",

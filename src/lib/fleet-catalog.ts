@@ -1,9 +1,5 @@
 export type FleetVehicleCategory =
-    | "HEAVY_HAUL"
-    | "CONTAINERS"
-    | "MATERIALS"
-    | "PASSENGER"
-    | "UTILITY";
+    "HEAVY_HAUL" | "CONTAINERS" | "MATERIALS" | "PASSENGER" | "UTILITY";
 
 export interface FleetVehicleItem {
     id: string;

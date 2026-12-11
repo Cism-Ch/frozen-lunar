@@ -2,7 +2,10 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { UserList, type ManagedUserItem } from "@/components/features/admin/UserList";
+import {
+    UserList,
+    type ManagedUserItem,
+} from "@/components/features/admin/UserList";
 import { AddUserDialog } from "@/components/features/admin/AddUserDialog";
 import { parseProfileStorage } from "@/lib/client-kyc";
 

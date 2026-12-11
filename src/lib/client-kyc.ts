@@ -1,11 +1,7 @@
 export type ClientAccountType = "INDIVIDUAL" | "COMPANY";
 
 export type KycDocType =
-    | "identity_card"
-    | "proof_of_address"
-    | "manager_id"
-    | "rccm"
-    | "dfe_ncc";
+    "identity_card" | "proof_of_address" | "manager_id" | "rccm" | "dfe_ncc";
 
 export type KycDocStatus = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -243,10 +239,7 @@ export function canSendKycReminder(
 }
 
 export type OverallKycStatus =
-    | "UNVERIFIED"
-    | "PENDING"
-    | "VERIFIED"
-    | "ACTION_REQUIRED";
+    "UNVERIFIED" | "PENDING" | "VERIFIED" | "ACTION_REQUIRED";
 
 export function computeOverallKycStatus(
     accountType: ClientAccountType,

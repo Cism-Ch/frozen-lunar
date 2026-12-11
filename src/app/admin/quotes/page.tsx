@@ -541,7 +541,8 @@ export default function QuotesPage() {
                                     <div className="space-y-3 md:hidden">
                                         {filteredQuotes.map((quote) => {
                                             const ref = formatQuoteReference({
-                                                trackingCode: quote.trackingCode,
+                                                trackingCode:
+                                                    quote.trackingCode,
                                                 id: quote.id,
                                             });
                                             return (
@@ -623,11 +624,13 @@ export default function QuotesPage() {
                                                 {filteredQuotes.map(
                                                     (quote, index) => {
                                                         const ref =
-                                                            formatQuoteReference({
-                                                                trackingCode:
-                                                                    quote.trackingCode,
-                                                                id: quote.id,
-                                                            });
+                                                            formatQuoteReference(
+                                                                {
+                                                                    trackingCode:
+                                                                        quote.trackingCode,
+                                                                    id: quote.id,
+                                                                }
+                                                            );
                                                         const priced =
                                                             isPricedAmount(
                                                                 quote.amount

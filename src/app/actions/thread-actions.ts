@@ -7,10 +7,7 @@ import {
     SupportThreadStatus,
 } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
-import {
-    requireAdmin,
-    requireQuoteOwnershipOrAdmin,
-} from "@/lib/auth-guard";
+import { requireAdmin, requireQuoteOwnershipOrAdmin } from "@/lib/auth-guard";
 import { generateSupportAiResponse } from "@/lib/gemini";
 import { formatQuoteReference } from "@/lib/tracking-code";
 import { logger } from "@/lib/logger";
@@ -161,9 +158,7 @@ export async function sendThreadMessageAction(input: {
         if (!parsed.success) {
             return {
                 data: null,
-                error:
-                    parsed.error.issues[0]?.message ||
-                    "Message invalide.",
+                error: parsed.error.issues[0]?.message || "Message invalide.",
             };
         }
 
@@ -259,9 +254,8 @@ export async function sendThreadMessageAction(input: {
                         trackingCode: quote.trackingCode,
                     });
                     const contextPrompt = `[Dossier ${quoteRef} | Statut: ${quote.status} | Montant: ${quote.amount} | Trajet: ${quote.pickupLocation} -> ${quote.dropoffLocation} | Marchandise: ${quote.itemType}] Question du client: ${content}`;
-                    const aiReply = await generateSupportAiResponse(
-                        contextPrompt
-                    );
+                    const aiReply =
+                        await generateSupportAiResponse(contextPrompt);
 
                     const replyText =
                         aiReply?.message ||

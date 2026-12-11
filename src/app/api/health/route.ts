@@ -89,8 +89,7 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const bypassCache =
-            request.nextUrl.searchParams.get("refresh") === "1";
+        const bypassCache = request.nextUrl.searchParams.get("refresh") === "1";
 
         const report = await getSystemHealthReport({
             bypassCache,

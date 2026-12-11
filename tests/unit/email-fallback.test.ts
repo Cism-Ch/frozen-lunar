@@ -72,7 +72,9 @@ describe("Email Cascade (Resend -> Gmail SMTP Fallback)", () => {
                     "You can only send testing emails to your own email address",
             },
         });
-        mockSendMail.mockResolvedValueOnce({ messageId: "<gmail-123@gmail.com>" });
+        mockSendMail.mockResolvedValueOnce({
+            messageId: "<gmail-123@gmail.com>",
+        });
 
         const { sendTransactionalEmail } = await import("@/lib/email");
         const res = await sendTransactionalEmail({
